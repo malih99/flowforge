@@ -1,0 +1,26 @@
+export type ValidationErrorCode =
+  | 'MISSING_START_NODE'
+  | 'MULTIPLE_START_NODES'
+  | 'MISSING_END_NODE'
+  | 'DUPLICATE_NODE_ID'
+  | 'DUPLICATE_EDGE_ID'
+  | 'INVALID_EDGE_SOURCE'
+  | 'INVALID_EDGE_TARGET'
+  | 'SELF_CONNECTION'
+  | 'DUPLICATE_CONNECTION'
+  | 'INVALID_BRANCH'
+  | 'MISSING_TRUE_BRANCH'
+  | 'MISSING_FALSE_BRANCH'
+  | 'DUPLICATE_TRUE_BRANCH'
+  | 'DUPLICATE_FALSE_BRANCH'
+  | 'INVALID_NODE_CONFIG'
+  | 'INVALID_CONDITION_OPERAND'
+  | 'CYCLE_DETECTED'
+  | 'UNREACHABLE_NODE'
+
+export type ValidationError = {
+  code: ValidationErrorCode
+  message: string
+  nodeId?: string
+  edgeId?: string
+}
