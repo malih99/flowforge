@@ -445,88 +445,80 @@ describe('validateWorkflow', () => {
     })
   })
 
+  describe('Graph validation', () => {
+    it('should report a cycle in the workflow', () => {
+      const actionNode: Workflow['nodes'][number] = {
+        id: 'action-1',
+        type: 'action',
+        label: 'Action',
+        config: {
+          operation: 'set-variable',
+          variableName: 'count',
+          value: 1,
+        },
+      }
 
-describe('Graph validation', () => {
-  it('should report a cycle in the workflow', () => {
-    const actionNode: Workflow['nodes'][number] = {
-      id: 'action-1',
-      type: 'action',
-      label: 'Action',
-      config: {
-        operation: 'set-variable',
-        variableName: 'count',
-        value: 1,
-      },
-    }
+      const edges: WorkflowEdge[] = [
+        {
+          id: 'edge-1',
+          source: startNode.id,
+          target: actionNode.id,
+        },
+        {
+          id: 'edge-2',
+          source: actionNode.id,
+          target: startNode.id,
+        },
+        {
+          id: 'edge-3',
+          source: actionNode.id,
+          target: endNode.id,
+        },
+      ]
 
-    const edges: WorkflowEdge[] = [
-      {
-        id: 'edge-1',
-        source: startNode.id,
-        target: actionNode.id,
-      },
-      {
-        id: 'edge-2',
-        source: actionNode.id,
-        target: startNode.id,
-      },
-      {
-        id: 'edge-3',
-        source: actionNode.id,
-        target: endNode.id,
-      },
-    ]
+      const workflow = createWorkflow([startNode, actionNode, endNode], edges)
 
-    const workflow = createWorkflow(
-      [startNode, actionNode, endNode],
-      edges,
-    )
+      const result = validateWorkflow(workflow)
 
-    const result = validateWorkflow(workflow)
+      expect(result.isValid).toBe(false)
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'CYCLE_DETECTED',
+        }),
+      )
+    })
 
-    expect(result.isValid).toBe(false)
-    expect(result.errors).toContainEqual(
-      expect.objectContaining({
-        code: 'CYCLE_DETECTED',
-      }),
-    )
+    it('should report nodes that are unreachable from Start', () => {
+      const actionNode: Workflow['nodes'][number] = {
+        id: 'action-1',
+        type: 'action',
+        label: 'Action',
+        config: {
+          operation: 'set-variable',
+          variableName: 'count',
+          value: 1,
+        },
+      }
+
+      const edges: WorkflowEdge[] = [
+        {
+          id: 'edge-1',
+          source: startNode.id,
+          target: actionNode.id,
+        },
+      ]
+
+      const workflow = createWorkflow([startNode, actionNode, endNode], edges)
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.isValid).toBe(false)
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'UNREACHABLE_NODE',
+          nodeId: endNode.id,
+        }),
+      )
+    })
   })
-
-  it('should report nodes that are unreachable from Start', () => {
-    const actionNode: Workflow['nodes'][number] = {
-      id: 'action-1',
-      type: 'action',
-      label: 'Action',
-      config: {
-        operation: 'set-variable',
-        variableName: 'count',
-        value: 1,
-      },
-    }
-
-    const edges: WorkflowEdge[] = [
-      {
-        id: 'edge-1',
-        source: startNode.id,
-        target: actionNode.id,
-      },
-    ]
-
-    const workflow = createWorkflow(
-      [startNode, actionNode, endNode],
-      edges,
-    )
-
-    const result = validateWorkflow(workflow)
-
-    expect(result.isValid).toBe(false)
-    expect(result.errors).toContainEqual(
-      expect.objectContaining({
-        code: 'UNREACHABLE_NODE',
-        nodeId: endNode.id,
-      }),
-    )
-  })
-})
-
 })
