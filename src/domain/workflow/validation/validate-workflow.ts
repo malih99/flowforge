@@ -210,8 +210,10 @@ export function validateWorkflow(workflow: Workflow): ValidationResult {
 
   const validStartNodes = uniqueNodes.filter((node) => node.type === 'start')
 
-  if (validStartNodes.length === 1) {
-    const unreachableNodeIds = findUnreachableNodeIds(adjacencyMap, validStartNodes[0].id)
+  const [startNode] = validStartNodes
+
+  if (validStartNodes.length === 1 && startNode) {
+    const unreachableNodeIds = findUnreachableNodeIds(adjacencyMap, startNode.id)
 
     for (const nodeId of unreachableNodeIds) {
       errors.push({
