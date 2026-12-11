@@ -1,25 +1,40 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import App from './App'
 
 describe('App', () => {
-  it('renders the main heading', () => {
+  it('renders the FlowForge welcome heading', () => {
     render(<App />)
 
-    expect(screen.getByRole('heading', { name: 'Get started' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Build workflows with clarity.',
+      }),
+    ).toBeInTheDocument()
   })
 
-  it('increments the counter when the button is clicked', async () => {
-    const user = userEvent.setup()
-
+  it('renders the primary application landmarks', () => {
     render(<App />)
 
-    const counterButton = screen.getByRole('button', { name: 'Count is 0' })
+    expect(
+      screen.getByRole('complementary', {
+        name: 'Primary sidebar',
+      }),
+    ).toBeInTheDocument()
 
-    await user.click(counterButton)
+    expect(
+      screen.getByRole('navigation', {
+        name: 'Workspace',
+      }),
+    ).toBeInTheDocument()
 
-    expect(screen.getByRole('button', { name: 'Count is 1' })).toBeInTheDocument()
+    expect(screen.getByRole('main')).toBeInTheDocument()
+  })
+
+  it('identifies the local environment', () => {
+    render(<App />)
+
+    expect(screen.getByText('Local environment')).toBeInTheDocument()
   })
 })
