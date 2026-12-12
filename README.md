@@ -1,61 +1,67 @@
 # FlowForge
 
-**A developer-focused visual workflow engineering platform.**
+**Design. Validate. Execute. Debug.**
 
-FlowForge is an open-source project I'm building to explore a better way of designing, validating, and testing workflows.
+FlowForge is an open-source, developer-focused visual workflow engineering platform for designing, validating, and executing node-based workflows.
 
-The idea is to combine a visual workflow editor with some of the engineering practices we already use when building software: validation, testing, debugging, and understanding how things work internally.
-
-Rather than being just another drag-and-drop workflow builder, I want FlowForge to focus on making workflows easier to reason about, maintain, and debug.
+It brings workflow development and software engineering practices together, with an emphasis on predictable execution, structural validation, and maintainable domain logic.
 
 ## Why FlowForge?
 
-As workflows become more complex, it's not always easy to understand how different steps are connected, whether the configuration is valid, or what happens when a workflow runs.
+As workflows grow more complex, understanding their structure, validating their configuration, and reasoning about their execution becomes increasingly difficult.
 
-FlowForge aims to address these problems by bringing workflow design and engineering practices closer together.
+FlowForge aims to make these processes more structured and transparent by combining visual workflow development with engineering principles.
 
-The project is being developed incrementally, starting with the core domain logic before moving towards the visual editor and execution capabilities.
+Rather than focusing only on building workflows, FlowForge is designed around the entire workflow engineering process.
 
 ## Current Features
 
-The project is still under active development. Here's what's currently in place:
+FlowForge is under active development. The current implementation focuses on its core domain layer.
 
-- **Workflow Domain Model:** Core models for representing workflow nodes and connections.
-- **Workflow Validation:** Detects structural issues such as missing start or end nodes, invalid connections, unreachable nodes, cycles, and configuration errors.
-- **Node Configuration Validation:** Checks whether individual nodes have valid configurations.
-- **Automated Tests:** Unit tests covering workflow validation and related domain logic.
-- **Continuous Integration:** GitHub Actions workflow for running project quality checks.
+- **Workflow Domain Models:** Typed models for workflows, nodes, edges, actions, and conditions.
+- **Workflow Validation:** Detect structural issues, including missing or multiple start nodes, missing end nodes, invalid or duplicate connections, cycles, unreachable nodes, and invalid node relationships.
+- **Node Configuration Validation:** Validate action and condition configurations, including required values and conditional branches.
+- **Workflow Execution Engine:** Execute valid workflows locally without external services.
+- **Action Execution:** Support Set Variable, Increment Number, and Append Text operations.
+- **Conditional Branching:** Evaluate Equal, Greater Than, and Contains conditions with True/False branch selection.
+- **Execution Statuses:** Represent node execution states, including Pending, Running, Success, Skipped, and Failed.
+- **Execution Logs:** Generate structured logs for workflow execution.
+- **Error Handling:** Stop execution immediately when an execution error occurs.
+- **Automated Quality Checks:** Run formatting, linting, type checking, tests, and production builds through the project quality pipeline.
+
+> The workflow validation and execution engines currently operate at the domain level. A visual editor and interactive execution debugging experience are still planned.
 
 ## Planned Features
 
-These are the main areas I plan to work on as the project evolves:
-
-- **Visual Workflow Editor:** Create, connect, move, and manage workflow nodes through an interactive canvas.
-- **Node Configuration:** Configure different node types, including actions and conditions.
-- **Execution Engine:** Simulate workflow execution locally without depending on external services.
-- **Execution Logs:** Inspect execution steps, results, and node states.
-- **Scenario Testing:** Test workflows with different inputs and expected outcomes.
+- **Visual Workflow Editor:** Create, connect, move, select, and manage workflow nodes through an interactive canvas.
+- **Node Configuration UI:** Configure actions, conditions, and workflow inputs through the editor.
+- **Execution Debugging UI:** Inspect execution results, node statuses, logs, and variable values visually.
 - **Local Persistence:** Save and restore workflows using browser storage.
+
+## Engineering Principles
+
+FlowForge is being developed with an emphasis on:
+
+- Separation of domain logic from presentation concerns.
+- Strict TypeScript and explicit domain models.
+- Predictable workflow validation and execution.
+- Testable, maintainable, and reusable code.
+- Incremental development with focused changes.
+- Automated quality checks.
+
+The core workflow logic is designed to remain independent of React and the visual editor.
 
 ## Tech Stack
 
-The current project foundation is built with:
-
-- React 18
-- TypeScript
-- Vite
-- ESLint
-- Prettier
-- Vitest
-- React Testing Library
-
-The focus is on keeping the codebase type-safe, testable, and easy to maintain as the project grows.
-
-## Project Structure
-
-FlowForge is being developed with a separation between domain logic and the UI.
-
-The goal is to keep workflow-related rules and operations independent of the visual editor, so they can be tested and maintained without depending on UI components.
+| Technology            | Purpose                       |
+| --------------------- | ----------------------------- |
+| React 18              | UI                            |
+| TypeScript            | Type safety                   |
+| Vite                  | Development and build tooling |
+| Vitest                | Testing                       |
+| React Testing Library | Component testing             |
+| ESLint                | Code analysis                 |
+| Prettier              | Code formatting               |
 
 ## Getting Started
 
@@ -69,7 +75,7 @@ The goal is to keep workflow-related rules and operations independent of the vis
 ```bash
 git clone https://github.com/malih99/flowforge.git
 cd flowforge
-npm install
+npm ci
 ```
 
 ### Start the development server
@@ -90,27 +96,24 @@ npm run test
 npm run check
 ```
 
-## Development
+## Project Scope
 
-I'm building FlowForge incrementally, with an emphasis on:
+The initial focus is a local-first workflow engineering experience.
 
-- Keeping domain logic independent of the UI.
-- Using TypeScript to catch potential issues early.
-- Writing tests for important workflow behavior.
-- Keeping changes small and focused.
-- Maintaining a codebase that's easy to understand and extend.
+The current scope does not include:
 
-## Roadmap
+- Backend services or database integration.
+- Remote workflow execution.
+- Third-party integrations.
+- Authentication or collaboration.
+- Cloud synchronization.
+- Workflow scheduling or analytics.
 
-The development is planned in a few stages:
+## Contributing
 
-1. **Core Workflow Logic:** Build and validate the workflow domain model.
-2. **Visual Editor:** Implement the interactive canvas and node management.
-3. **Execution Engine:** Add local workflow simulation and execution tracking.
-4. **Testing & Debugging:** Introduce scenario testing, execution logs, and debugging tools.
-5. **Persistence:** Support saving and restoring workflows locally.
+Contributions, suggestions, and discussions are welcome.
 
-This roadmap may evolve as the project develops.
+If you find a bug or have an idea for improvement, feel free to open an issue.
 
 ## License
 
