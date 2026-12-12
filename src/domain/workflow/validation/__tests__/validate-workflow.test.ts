@@ -277,6 +277,89 @@ describe('validateWorkflow', () => {
       )
     })
 
+    it('should report an invalid branch on a Condition node', () => {
+      const invalidBranchEdge = {
+        id: 'edge-2',
+        source: conditionNode.id,
+        target: endNode.id,
+        branch: 'unknown',
+      } as unknown as WorkflowEdge
+
+      const edges: WorkflowEdge[] = [
+        {
+          id: 'edge-1',
+          source: startNode.id,
+          target: conditionNode.id,
+        },
+        {
+          id: 'edge-3',
+          source: conditionNode.id,
+          target: endNode.id,
+          branch: 'true',
+        },
+        {
+          id: 'edge-4',
+          source: conditionNode.id,
+          target: endNode.id,
+          branch: 'false',
+        },
+        invalidBranchEdge,
+      ]
+
+      const workflow = createWorkflow([startNode, conditionNode, endNode], edges)
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.isValid).toBe(false)
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'INVALID_BRANCH',
+          nodeId: conditionNode.id,
+          edgeId: 'edge-2',
+        }),
+      )
+    })
+
+    it('should not count a branch with an invalid target', () => {
+      const edges: WorkflowEdge[] = [
+        {
+          id: 'edge-1',
+          source: startNode.id,
+          target: conditionNode.id,
+        },
+        {
+          id: 'edge-2',
+          source: conditionNode.id,
+          target: 'missing-node',
+          branch: 'true',
+        },
+        {
+          id: 'edge-3',
+          source: conditionNode.id,
+          target: endNode.id,
+          branch: 'false',
+        },
+      ]
+
+      const workflow = createWorkflow([startNode, conditionNode, endNode], edges)
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.isValid).toBe(false)
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'INVALID_EDGE_TARGET',
+          edgeId: 'edge-2',
+        }),
+      )
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'MISSING_TRUE_BRANCH',
+          nodeId: conditionNode.id,
+        }),
+      )
+    })
+
     it('should allow true and false branches to share the same target', () => {
       const edges: WorkflowEdge[] = [
         {

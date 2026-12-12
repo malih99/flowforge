@@ -99,13 +99,22 @@ export function validateWorkflow(workflow: Workflow): ValidationResult {
       })
     }
 
-    if (sourceNode && edge.branch !== undefined && sourceNode.type !== 'condition') {
-      errors.push({
-        code: 'INVALID_BRANCH',
-        message: `Only Condition nodes can define an outgoing branch.`,
-        nodeId: sourceNode.id,
-        edgeId: edge.id,
-      })
+    if (sourceNode && edge.branch !== undefined) {
+      if (sourceNode.type !== 'condition') {
+        errors.push({
+          code: 'INVALID_BRANCH',
+          message: `Only Condition nodes can define an outgoing branch.`,
+          nodeId: sourceNode.id,
+          edgeId: edge.id,
+        })
+      } else if (edge.branch !== 'true' && edge.branch !== 'false') {
+        errors.push({
+          code: 'INVALID_BRANCH',
+          message: `Condition node "${sourceNode.id}" has an invalid branch.`,
+          nodeId: sourceNode.id,
+          edgeId: edge.id,
+        })
+      }
     }
 
     if (sourceNode && targetNode && edge.source !== edge.target) {
@@ -143,8 +152,14 @@ export function validateWorkflow(workflow: Workflow): ValidationResult {
 
   for (const edge of workflow.edges) {
     const sourceNode = nodesById.get(edge.source)
+    const targetNode = nodesById.get(edge.target)
 
-    if (!sourceNode || sourceNode.type !== 'condition') {
+    if (
+      !sourceNode ||
+      sourceNode.type !== 'condition' ||
+      !targetNode ||
+      edge.source === edge.target
+    ) {
       continue
     }
 
