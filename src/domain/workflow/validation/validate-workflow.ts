@@ -133,6 +133,38 @@ export function validateWorkflow(workflow: Workflow): ValidationResult {
     }
   }
 
+  for (const node of nodesById.values()) {
+    const outgoingEdges = workflow.edges.filter((edge) => edge.source === node.id)
+
+    if (node.type === 'end') {
+      if (outgoingEdges.length > 0) {
+        errors.push({
+          code: 'END_NODE_HAS_OUTPUT',
+          message: `End node "${node.id}" cannot have outgoing edges.`,
+          nodeId: node.id,
+        })
+      }
+
+      continue
+    }
+
+    if (node.type === 'start' || node.type === 'action') {
+      const validOutgoingEdges = outgoingEdges.filter((edge) => {
+        const targetNode = nodesById.get(edge.target)
+
+        return targetNode !== undefined && edge.source !== edge.target && edge.branch === undefined
+      })
+
+      if (validOutgoingEdges.length !== 1) {
+        errors.push({
+          code: 'INVALID_NODE_OUTPUT_COUNT',
+          message: `${node.type === 'start' ? 'Start' : 'Action'} node "${node.id}" must have exactly one valid outgoing edge.`,
+          nodeId: node.id,
+        })
+      }
+    }
+  }
+
   const conditionBranchCounts = new Map<
     string,
     {
@@ -172,7 +204,6 @@ export function validateWorkflow(workflow: Workflow): ValidationResult {
     if (edge.branch === 'true') {
       branchCounts.trueCount += 1
     }
-
     if (edge.branch === 'false') {
       branchCounts.falseCount += 1
     }

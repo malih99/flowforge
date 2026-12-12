@@ -66,6 +66,68 @@ describe('validateWorkflow', () => {
       expect(result.errors).toEqual([])
     })
 
+    it('should report an Action node without an outgoing edge', () => {
+      const actionNode: Workflow['nodes'][number] = {
+        id: 'action-1',
+        type: 'action',
+        label: 'Action',
+        config: {
+          operation: 'set-variable',
+          variableName: 'count',
+          value: 1,
+        },
+      }
+
+      const workflow = createWorkflow(
+        [startNode, actionNode, endNode],
+        [{ id: 'edge-1', source: startNode.id, target: actionNode.id }],
+      )
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'INVALID_NODE_OUTPUT_COUNT',
+          nodeId: actionNode.id,
+        }),
+      )
+    })
+
+    it('should report an Action node with multiple outgoing edges', () => {
+      const actionNode: Workflow['nodes'][number] = {
+        id: 'action-1',
+        type: 'action',
+        label: 'Action',
+        config: {
+          operation: 'set-variable',
+          variableName: 'count',
+          value: 1,
+        },
+      }
+
+      const secondEndNode: Workflow['nodes'][number] = {
+        ...endNode,
+        id: 'end-2',
+      }
+
+      const edges: WorkflowEdge[] = [
+        { id: 'edge-1', source: startNode.id, target: actionNode.id },
+        { id: 'edge-2', source: actionNode.id, target: endNode.id },
+        { id: 'edge-3', source: actionNode.id, target: secondEndNode.id },
+      ]
+
+      const workflow = createWorkflow([startNode, actionNode, endNode, secondEndNode], edges)
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'INVALID_NODE_OUTPUT_COUNT',
+          nodeId: actionNode.id,
+        }),
+      )
+    })
+
     it('should report missing Start node', () => {
       const workflow = createWorkflow([endNode])
 
@@ -106,6 +168,93 @@ describe('validateWorkflow', () => {
       expect(result.errors).toContainEqual(
         expect.objectContaining({
           code: 'MISSING_END_NODE',
+        }),
+      )
+    })
+
+    it('should report a Start node without an outgoing edge', () => {
+      const workflow = createWorkflow([startNode, endNode])
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'INVALID_NODE_OUTPUT_COUNT',
+          nodeId: startNode.id,
+        }),
+      )
+    })
+
+    it('should report a Start node with multiple outgoing edges', () => {
+      const secondEndNode: Workflow['nodes'][number] = {
+        ...endNode,
+        id: 'end-2',
+      }
+
+      const edges: WorkflowEdge[] = [
+        { id: 'edge-1', source: startNode.id, target: endNode.id },
+        { id: 'edge-2', source: startNode.id, target: secondEndNode.id },
+      ]
+
+      const workflow = createWorkflow([startNode, endNode, secondEndNode], edges)
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'INVALID_NODE_OUTPUT_COUNT',
+          nodeId: startNode.id,
+        }),
+      )
+    })
+
+    it('should report an End node with an outgoing edge', () => {
+      const edges: WorkflowEdge[] = [
+        { id: 'edge-1', source: startNode.id, target: endNode.id },
+        { id: 'edge-2', source: endNode.id, target: startNode.id },
+      ]
+
+      const workflow = createWorkflow([startNode, endNode], edges)
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'END_NODE_HAS_OUTPUT',
+          nodeId: endNode.id,
+        }),
+      )
+    })
+
+    it('should report an End node with an invalid outgoing target', () => {
+      const edges: WorkflowEdge[] = [
+        {
+          id: 'edge-1',
+          source: startNode.id,
+          target: endNode.id,
+        },
+        {
+          id: 'edge-2',
+          source: endNode.id,
+          target: 'missing-node',
+        },
+      ]
+
+      const workflow = createWorkflow([startNode, endNode], edges)
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'INVALID_EDGE_TARGET',
+          edgeId: 'edge-2',
+        }),
+      )
+
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'END_NODE_HAS_OUTPUT',
+          nodeId: endNode.id,
         }),
       )
     })
@@ -225,6 +374,48 @@ describe('validateWorkflow', () => {
       )
     })
 
+    it('should not count an edge with an invalid target as a valid Start output', () => {
+      const edges: WorkflowEdge[] = [
+        {
+          id: 'edge-1',
+          source: startNode.id,
+          target: 'missing-node',
+        },
+      ]
+
+      const workflow = createWorkflow([startNode, endNode], edges)
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'INVALID_NODE_OUTPUT_COUNT',
+          nodeId: startNode.id,
+        }),
+      )
+    })
+
+    it('should not count a self-connection as a valid Start output', () => {
+      const edges: WorkflowEdge[] = [
+        {
+          id: 'edge-1',
+          source: startNode.id,
+          target: startNode.id,
+        },
+      ]
+
+      const workflow = createWorkflow([startNode, endNode], edges)
+
+      const result = validateWorkflow(workflow)
+
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'INVALID_NODE_OUTPUT_COUNT',
+          nodeId: startNode.id,
+        }),
+      )
+    })
+
     it('should report duplicate connections', () => {
       const edges: WorkflowEdge[] = [
         {
@@ -273,6 +464,13 @@ describe('validateWorkflow', () => {
           code: 'INVALID_BRANCH',
           nodeId: startNode.id,
           edgeId: 'edge-1',
+        }),
+      )
+
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          code: 'INVALID_NODE_OUTPUT_COUNT',
+          nodeId: startNode.id,
         }),
       )
     })
