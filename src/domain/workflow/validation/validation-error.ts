@@ -17,6 +17,8 @@ export type ValidationErrorCode =
   | 'INVALID_CONDITION_OPERAND'
   | 'CYCLE_DETECTED'
   | 'UNREACHABLE_NODE'
+  | 'INVALID_NODE_OUTPUT_COUNT'
+  | 'END_NODE_HAS_OUTPUT'
 
 export type ValidationError = {
   code: ValidationErrorCode
