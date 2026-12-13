@@ -1,1 +1,1 @@
-export type ExecutionStatus = 'pending' | 'running' | 'success' | 'skipped' | 'failed'
+export type ExecutionStatus = 'pending' | 'success' | 'skipped' | 'failed'

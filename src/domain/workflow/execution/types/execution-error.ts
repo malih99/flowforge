@@ -4,6 +4,7 @@ export type ExecutionErrorCode =
   | 'INVALID_OPERAND_TYPE'
   | 'INVALID_OPERATION_RESULT'
   | 'INVALID_EXECUTION_PATH'
+  | 'MAX_STEPS_EXCEEDED'
 
 export type ExecutionError = {
   code: ExecutionErrorCode

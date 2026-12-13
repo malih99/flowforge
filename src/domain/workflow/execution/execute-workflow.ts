@@ -8,6 +8,8 @@ import type { ExecutionError } from './types/execution-error'
 import type { ExecutionLogEntry } from './types/execution-log'
 import type { ExecutionResult } from './types/execution-result'
 import type { ExecutionStatus } from './types/execution-status'
+import type { TraceStep } from './types/trace-step'
+import type { ConditionBranch } from '../types/condition-branch'
 
 function getReachableNodeIds(
   startNodeId: string,
@@ -52,6 +54,7 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
       variables: {},
       nodeStatuses,
       logs: [],
+      trace: [],
       validationErrors: validationResult.errors,
     }
   }
@@ -59,6 +62,8 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
   const variables: ExecutionResult['variables'] = {}
   const logs: ExecutionLogEntry[] = []
   let sequence = 1
+  const trace: TraceStep[] = []
+  const maxSteps = workflow.nodes.length
 
   const addLog = (nodeId: string, event: ExecutionLogEntry['event'], message: string) => {
     logs.push({
@@ -89,7 +94,36 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
   let currentNode: WorkflowNode = startNode
 
   while (true) {
-    nodeStatuses[currentNode.id] = 'running'
+    if (trace.length >= maxSteps) {
+      const executionError: ExecutionError = {
+        code: 'MAX_STEPS_EXCEEDED',
+        message: `Workflow execution exceeded the maximum step limit of ${maxSteps}`,
+        nodeId: currentNode.id,
+      }
+
+      for (const node of workflow.nodes) {
+        if (nodeStatuses[node.id] === 'pending') {
+          nodeStatuses[node.id] = 'skipped'
+
+          const message =
+            node.id === currentNode.id
+              ? 'Node execution skipped because maximum step limit was exceeded'
+              : 'Node execution skipped'
+
+          addLog(node.id, 'skipped', message)
+        }
+      }
+
+      return {
+        status: 'failed',
+        variables,
+        nodeStatuses,
+        logs,
+        trace,
+        validationErrors: [],
+        error: executionError,
+      }
+    }
 
     addLog(currentNode.id, 'started', `${currentNode.type} node execution started`)
 
@@ -97,6 +131,9 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
     let nextEdge: WorkflowEdge | undefined
     let nextNode: WorkflowNode | undefined
     let nodesToSkip: Set<string> = new Set()
+
+    const contextBefore = { ...variables }
+    let branchTaken: ConditionBranch | undefined
 
     switch (currentNode.type) {
       case 'start': {
@@ -126,6 +163,8 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
 
         const selectedBranch = evaluation.value ? 'true' : 'false'
         const unselectedBranch = evaluation.value ? 'false' : 'true'
+
+        branchTaken = selectedBranch
 
         const outgoingEdges = outgoingEdgesBySource.get(currentNode.id) ?? []
 
@@ -162,11 +201,20 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
 
         addLog(currentNode.id, 'succeeded', 'End node execution completed')
 
+        trace.push({
+          nodeId: currentNode.id,
+          index: trace.length,
+          status: 'success',
+          contextBefore,
+          contextAfter: { ...variables },
+        })
+
         return {
           status: 'success',
           variables,
           nodeStatuses,
           logs,
+          trace,
           validationErrors: [],
         }
       }
@@ -197,6 +245,16 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
 
       addLog(currentNode.id, 'failed', executionError.message)
 
+      trace.push({
+        nodeId: currentNode.id,
+        index: trace.length,
+        status: 'failed',
+        contextBefore,
+        contextAfter: { ...variables },
+        ...(branchTaken !== undefined ? { branchTaken } : {}),
+        error: executionError,
+      })
+
       for (const node of workflow.nodes) {
         if (nodeStatuses[node.id] === 'pending') {
           nodeStatuses[node.id] = 'skipped'
@@ -210,10 +268,20 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
         variables,
         nodeStatuses,
         logs,
+        trace,
         validationErrors: [],
         error: executionError,
       }
     }
+
+    trace.push({
+      nodeId: currentNode.id,
+      index: trace.length,
+      status: 'success',
+      contextBefore,
+      contextAfter: { ...variables },
+      ...(branchTaken !== undefined ? { branchTaken } : {}),
+    })
 
     nodeStatuses[currentNode.id] = 'success'
 

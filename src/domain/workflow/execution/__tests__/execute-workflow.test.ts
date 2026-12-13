@@ -58,6 +58,32 @@ describe('executeWorkflow', () => {
       'started',
       'succeeded',
     ])
+
+    expect(result.trace).toEqual([
+      {
+        nodeId: 'start-1',
+        index: 0,
+        status: 'success',
+        contextBefore: {},
+        contextAfter: {
+          count: 10,
+          username: 'malih',
+        },
+      },
+      {
+        nodeId: 'end-1',
+        index: 1,
+        status: 'success',
+        contextBefore: {
+          count: 10,
+          username: 'malih',
+        },
+        contextAfter: {
+          count: 10,
+          username: 'malih',
+        },
+      },
+    ])
   })
 
   it('should not execute an invalid workflow', () => {
@@ -133,6 +159,29 @@ describe('executeWorkflow', () => {
 
     expect(result.status).toBe('success')
     expect(result.variables).toEqual({ count: 15 })
+    expect(result.trace).toEqual([
+      {
+        nodeId: 'start-1',
+        index: 0,
+        status: 'success',
+        contextBefore: {},
+        contextAfter: { count: 10 },
+      },
+      {
+        nodeId: 'action-1',
+        index: 1,
+        status: 'success',
+        contextBefore: { count: 10 },
+        contextAfter: { count: 15 },
+      },
+      {
+        nodeId: 'end-1',
+        index: 2,
+        status: 'success',
+        contextBefore: { count: 15 },
+        contextAfter: { count: 15 },
+      },
+    ])
     expect(result.nodeStatuses).toEqual({
       'start-1': 'success',
       'action-1': 'success',
@@ -219,6 +268,19 @@ describe('executeWorkflow', () => {
       code: 'UNDEFINED_VARIABLE',
       message: 'Variable "missing" is not defined',
       nodeId: 'action-2',
+    })
+
+    expect(result.trace).toContainEqual({
+      nodeId: 'action-2',
+      index: 2,
+      status: 'failed',
+      contextBefore: { count: 15 },
+      contextAfter: { count: 15 },
+      error: {
+        code: 'UNDEFINED_VARIABLE',
+        message: 'Variable "missing" is not defined',
+        nodeId: 'action-2',
+      },
     })
 
     expect(result.logs.map((log) => log.event)).toEqual([
@@ -355,6 +417,14 @@ describe('executeWorkflow', () => {
 
     expect(result.status).toBe('success')
     expect(result.variables).toEqual({ score: 75, result: 'passed' })
+    expect(result.trace).toContainEqual({
+      nodeId: 'condition-1',
+      index: 1,
+      status: 'success',
+      contextBefore: { score: 75 },
+      contextAfter: { score: 75 },
+      branchTaken: 'true',
+    })
     expect(result.nodeStatuses).toEqual({
       'start-1': 'success',
       'condition-1': 'success',
@@ -432,6 +502,57 @@ describe('executeWorkflow', () => {
       'action-true': 'skipped',
       'action-false': 'success',
       'end-1': 'success',
+    })
+  })
+
+  it('should execute only the End node on the selected branch', () => {
+    const startNode: Workflow['nodes'][number] = {
+      id: 'start-1',
+      type: 'start',
+      label: 'Start',
+      config: { initialValues: { score: 75 } },
+    }
+
+    const conditionNode: Workflow['nodes'][number] = {
+      id: 'condition-1',
+      type: 'condition',
+      label: 'Check Score',
+      config: {
+        operator: 'greater-than',
+        leftOperand: { kind: 'variable', variableName: 'score' },
+        rightOperand: { kind: 'literal', value: 50 },
+      },
+    }
+
+    const trueEndNode: Workflow['nodes'][number] = {
+      id: 'end-true',
+      type: 'end',
+      label: 'True End',
+    }
+
+    const falseEndNode: Workflow['nodes'][number] = {
+      id: 'end-false',
+      type: 'end',
+      label: 'False End',
+    }
+
+    const workflow = createWorkflow(
+      [startNode, conditionNode, trueEndNode, falseEndNode],
+      [
+        { id: 'edge-1', source: 'start-1', target: 'condition-1' },
+        { id: 'edge-2', source: 'condition-1', target: 'end-true', branch: 'true' },
+        { id: 'edge-3', source: 'condition-1', target: 'end-false', branch: 'false' },
+      ],
+    )
+
+    const result = executeWorkflow(workflow)
+
+    expect(result.status).toBe('success')
+    expect(result.nodeStatuses).toEqual({
+      'start-1': 'success',
+      'condition-1': 'success',
+      'end-true': 'success',
+      'end-false': 'skipped',
     })
   })
 
@@ -603,6 +724,19 @@ describe('executeWorkflow', () => {
       code: 'UNDEFINED_VARIABLE',
       message: 'Variable "missing" is not defined',
       nodeId: 'condition-1',
+    })
+
+    expect(result.trace).toContainEqual({
+      nodeId: 'condition-1',
+      index: 1,
+      status: 'failed',
+      contextBefore: {},
+      contextAfter: {},
+      error: {
+        code: 'UNDEFINED_VARIABLE',
+        message: 'Variable "missing" is not defined',
+        nodeId: 'condition-1',
+      },
     })
 
     expect(result.logs.map((log) => log.event)).toEqual([
