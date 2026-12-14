@@ -9,6 +9,7 @@ function createActionNode(id: string): WorkflowNode {
     id,
     type: 'action',
     label: 'Increment Counter',
+    position: { x: 0, y: 0 },
     config: {
       operation: 'increment-number',
       variableName: 'count',
@@ -22,6 +23,7 @@ function createConditionNode(id: string): WorkflowNode {
     id,
     type: 'condition',
     label: 'Check Counter',
+    position: { x: 0, y: 0 },
     config: {
       operator: 'greater-than',
       leftOperand: { kind: 'variable', variableName: 'count' },

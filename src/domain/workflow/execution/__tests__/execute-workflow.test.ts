@@ -21,6 +21,7 @@ describe('executeWorkflow', () => {
       id: 'start-1',
       type: 'start',
       label: 'Start',
+      position: { x: 0, y: 0 },
       config: {
         initialValues: {
           count: 10,
@@ -33,6 +34,7 @@ describe('executeWorkflow', () => {
       id: 'end-1',
       type: 'end',
       label: 'End',
+      position: { x: 0, y: 0 },
     }
 
     const workflow = createWorkflow(
@@ -91,6 +93,7 @@ describe('executeWorkflow', () => {
       id: 'start-1',
       type: 'start',
       label: 'Start',
+      position: { x: 0, y: 0 },
       config: {
         initialValues: {
           count: 10,
@@ -102,6 +105,7 @@ describe('executeWorkflow', () => {
       id: 'end-1',
       type: 'end',
       label: 'End',
+      position: { x: 0, y: 0 },
     }
 
     const workflow = createWorkflow([startNode, endNode])
@@ -123,6 +127,7 @@ describe('executeWorkflow', () => {
       id: 'start-1',
       type: 'start',
       label: 'Start',
+      position: { x: 0, y: 0 },
       config: {
         initialValues: {
           count: 10,
@@ -134,6 +139,7 @@ describe('executeWorkflow', () => {
       id: 'action-1',
       type: 'action',
       label: 'Increment Count',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'increment-number',
         variableName: 'count',
@@ -145,6 +151,7 @@ describe('executeWorkflow', () => {
       id: 'end-1',
       type: 'end',
       label: 'End',
+      position: { x: 0, y: 0 },
     }
 
     const workflow = createWorkflow(
@@ -203,6 +210,7 @@ describe('executeWorkflow', () => {
       id: 'start-1',
       type: 'start',
       label: 'Start',
+      position: { x: 0, y: 0 },
       config: {
         initialValues: {
           count: 10,
@@ -214,6 +222,7 @@ describe('executeWorkflow', () => {
       id: 'action-1',
       type: 'action',
       label: 'Increment Count',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'increment-number',
         variableName: 'count',
@@ -225,6 +234,7 @@ describe('executeWorkflow', () => {
       id: 'action-2',
       type: 'action',
       label: 'Increment Missing Variable',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'increment-number',
         variableName: 'missing',
@@ -236,6 +246,7 @@ describe('executeWorkflow', () => {
       id: 'end-1',
       type: 'end',
       label: 'End',
+      position: { x: 0, y: 0 },
     }
 
     const workflow = createWorkflow(
@@ -304,6 +315,7 @@ describe('executeWorkflow', () => {
       id: 'start-1',
       type: 'start',
       label: 'Start',
+      position: { x: 0, y: 0 },
       config: {
         initialValues: {
           count: 10,
@@ -315,6 +327,7 @@ describe('executeWorkflow', () => {
       id: 'action-1',
       type: 'action',
       label: 'Increment Count',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'increment-number',
         variableName: 'count',
@@ -326,6 +339,7 @@ describe('executeWorkflow', () => {
       id: 'end-1',
       type: 'end',
       label: 'End',
+      position: { x: 0, y: 0 },
     }
 
     const workflow = createWorkflow(
@@ -360,6 +374,7 @@ describe('executeWorkflow', () => {
       id: 'start-1',
       type: 'start',
       label: 'Start',
+      position: { x: 0, y: 0 },
       config: { initialValues: { score: 75 } },
     }
 
@@ -367,6 +382,7 @@ describe('executeWorkflow', () => {
       id: 'condition-1',
       type: 'condition',
       label: 'Check Score',
+      position: { x: 0, y: 0 },
       config: {
         operator: 'greater-than',
         leftOperand: { kind: 'variable', variableName: 'score' },
@@ -378,6 +394,7 @@ describe('executeWorkflow', () => {
       id: 'action-true',
       type: 'action',
       label: 'Passed',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'set-variable',
         variableName: 'result',
@@ -389,6 +406,7 @@ describe('executeWorkflow', () => {
       id: 'action-false',
       type: 'action',
       label: 'Failed',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'set-variable',
         variableName: 'result',
@@ -400,6 +418,7 @@ describe('executeWorkflow', () => {
       id: 'end-1',
       type: 'end',
       label: 'End',
+      position: { x: 0, y: 0 },
     }
 
     const workflow = createWorkflow(
@@ -439,6 +458,7 @@ describe('executeWorkflow', () => {
       id: 'start-1',
       type: 'start',
       label: 'Start',
+      position: { x: 0, y: 0 },
       config: { initialValues: { score: 25 } },
     }
 
@@ -446,6 +466,7 @@ describe('executeWorkflow', () => {
       id: 'condition-1',
       type: 'condition',
       label: 'Check Score',
+      position: { x: 0, y: 0 },
       config: {
         operator: 'greater-than',
         leftOperand: { kind: 'variable', variableName: 'score' },
@@ -457,6 +478,7 @@ describe('executeWorkflow', () => {
       id: 'action-true',
       type: 'action',
       label: 'Passed',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'set-variable',
         variableName: 'result',
@@ -468,6 +490,7 @@ describe('executeWorkflow', () => {
       id: 'action-false',
       type: 'action',
       label: 'Failed',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'set-variable',
         variableName: 'result',
@@ -479,6 +502,7 @@ describe('executeWorkflow', () => {
       id: 'end-1',
       type: 'end',
       label: 'End',
+      position: { x: 0, y: 0 },
     }
 
     const workflow = createWorkflow(
@@ -510,6 +534,7 @@ describe('executeWorkflow', () => {
       id: 'start-1',
       type: 'start',
       label: 'Start',
+      position: { x: 0, y: 0 },
       config: { initialValues: { score: 75 } },
     }
 
@@ -517,6 +542,7 @@ describe('executeWorkflow', () => {
       id: 'condition-1',
       type: 'condition',
       label: 'Check Score',
+      position: { x: 0, y: 0 },
       config: {
         operator: 'greater-than',
         leftOperand: { kind: 'variable', variableName: 'score' },
@@ -528,12 +554,14 @@ describe('executeWorkflow', () => {
       id: 'end-true',
       type: 'end',
       label: 'True End',
+      position: { x: 0, y: 0 },
     }
 
     const falseEndNode: Workflow['nodes'][number] = {
       id: 'end-false',
       type: 'end',
       label: 'False End',
+      position: { x: 0, y: 0 },
     }
 
     const workflow = createWorkflow(
@@ -561,6 +589,7 @@ describe('executeWorkflow', () => {
       id: 'start-1',
       type: 'start',
       label: 'Start',
+      position: { x: 0, y: 0 },
       config: { initialValues: { score: 75 } },
     }
 
@@ -568,6 +597,7 @@ describe('executeWorkflow', () => {
       id: 'condition-1',
       type: 'condition',
       label: 'Check Score',
+      position: { x: 0, y: 0 },
       config: {
         operator: 'greater-than',
         leftOperand: { kind: 'variable', variableName: 'score' },
@@ -579,6 +609,7 @@ describe('executeWorkflow', () => {
       id: 'action-true',
       type: 'action',
       label: 'True Branch',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'set-variable',
         variableName: 'branch',
@@ -590,6 +621,7 @@ describe('executeWorkflow', () => {
       id: 'action-false',
       type: 'action',
       label: 'False Branch',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'set-variable',
         variableName: 'branch',
@@ -601,6 +633,7 @@ describe('executeWorkflow', () => {
       id: 'action-shared',
       type: 'action',
       label: 'Shared Action',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'set-variable',
         variableName: 'completed',
@@ -612,6 +645,7 @@ describe('executeWorkflow', () => {
       id: 'end-1',
       type: 'end',
       label: 'End',
+      position: { x: 0, y: 0 },
     }
 
     const workflow = createWorkflow(
@@ -649,6 +683,7 @@ describe('executeWorkflow', () => {
       id: 'start-1',
       type: 'start',
       label: 'Start',
+      position: { x: 0, y: 0 },
       config: { initialValues: {} },
     }
 
@@ -656,6 +691,7 @@ describe('executeWorkflow', () => {
       id: 'condition-1',
       type: 'condition',
       label: 'Check Missing Variable',
+      position: { x: 0, y: 0 },
       config: {
         operator: 'greater-than',
         leftOperand: { kind: 'variable', variableName: 'missing' },
@@ -667,6 +703,7 @@ describe('executeWorkflow', () => {
       id: 'action-true',
       type: 'action',
       label: 'True Branch',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'set-variable',
         variableName: 'result',
@@ -678,6 +715,7 @@ describe('executeWorkflow', () => {
       id: 'action-false',
       type: 'action',
       label: 'False Branch',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'set-variable',
         variableName: 'result',
@@ -689,6 +727,7 @@ describe('executeWorkflow', () => {
       id: 'end-1',
       type: 'end',
       label: 'End',
+      position: { x: 0, y: 0 },
     }
 
     const workflow = createWorkflow(

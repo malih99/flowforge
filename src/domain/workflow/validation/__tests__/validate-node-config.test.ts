@@ -13,6 +13,7 @@ describe('validateNodeConfig', () => {
         id: 'start-1',
         type: 'start',
         label: 'Start',
+        position: { x: 0, y: 0 },
         config: {
           initialValues: {
             name: 'FlowForge',
@@ -30,6 +31,7 @@ describe('validateNodeConfig', () => {
         id: 'start-1',
         type: 'start',
         label: 'Start',
+        position: { x: 0, y: 0 },
         config: {
           initialValues: {},
         },
@@ -87,6 +89,7 @@ describe('validateNodeConfig', () => {
         id: 'action-1',
         type: 'action',
         label: 'Set Variable',
+        position: { x: 0, y: 0 },
         config: {
           operation: 'set-variable',
           variableName: 'total',
@@ -102,6 +105,7 @@ describe('validateNodeConfig', () => {
         id: 'action-1',
         type: 'action',
         label: 'Set Variable',
+        position: { x: 0, y: 0 },
         config: {
           operation: 'set-variable',
           variableName: '   ',
@@ -124,6 +128,7 @@ describe('validateNodeConfig', () => {
         id: 'action-2',
         type: 'action',
         label: 'Increment Number',
+        position: { x: 0, y: 0 },
         config: {
           operation: 'increment-number',
           variableName: 'counter',
@@ -139,6 +144,7 @@ describe('validateNodeConfig', () => {
         id: 'action-2',
         type: 'action',
         label: 'Increment Number',
+        position: { x: 0, y: 0 },
         config: {
           operation: 'increment-number',
           variableName: 'counter',
@@ -161,6 +167,7 @@ describe('validateNodeConfig', () => {
         id: 'action-3',
         type: 'action',
         label: 'Append Text',
+        position: { x: 0, y: 0 },
         config: {
           operation: 'append-text',
           variableName: 'message',
@@ -221,6 +228,7 @@ describe('validateNodeConfig', () => {
         id: 'condition-1',
         type: 'condition',
         label: 'Condition',
+        position: { x: 0, y: 0 },
         config: {
           operator: 'equal',
           leftOperand: {
@@ -328,6 +336,7 @@ describe('validateNodeConfig', () => {
         id: 'end-1',
         type: 'end',
         label: 'End',
+        position: { x: 0, y: 0 },
       }
 
       expect(validateNodeConfig(node)).toEqual([])

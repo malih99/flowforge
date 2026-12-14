@@ -11,6 +11,7 @@ function createConditionNode(
     id: 'condition-1',
     type: 'condition',
     label: 'Test Condition',
+    position: { x: 0, y: 0 },
     config: {
       operator,
       leftOperand: left,

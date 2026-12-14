@@ -8,12 +8,14 @@ const nodes: WorkflowNode[] = [
     id: 'start',
     type: 'start',
     label: 'Start',
+    position: { x: 0, y: 0 },
     config: { initialValues: {} },
   },
   {
     id: 'action',
     type: 'action',
     label: 'Action',
+    position: { x: 0, y: 0 },
     config: {
       operation: 'set-variable',
       variableName: 'count',
@@ -24,6 +26,7 @@ const nodes: WorkflowNode[] = [
     id: 'end',
     type: 'end',
     label: 'End',
+    position: { x: 0, y: 0 },
   },
 ]
 

@@ -26,6 +26,7 @@ describe('Workflow', () => {
           id: 'start-1',
           type: 'start',
           label: 'Start',
+          position: { x: 100, y: 0 },
           config: {
             initialValues: {
               username: 'malih',
@@ -36,6 +37,7 @@ describe('Workflow', () => {
           id: 'end-1',
           type: 'end',
           label: 'End',
+          position: { x: 100, y: 0 },
         },
       ],
       edges: [
