@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 import type { ActionConfig } from '../action-config'
 import type { ConditionConfig } from '../condition-config'
 import type { WorkflowNode } from '../workflow-node'
+import type { NodePosition } from '../node-position'
 
 describe('WorkflowNode', () => {
   it('supports all four node types', () => {
@@ -25,6 +26,7 @@ describe('WorkflowNode', () => {
       id: string
       type: 'end'
       label: string
+      position: NodePosition
     }>()
   })
 
@@ -33,6 +35,7 @@ describe('WorkflowNode', () => {
       id: 'action-1',
       type: 'action',
       label: 'Set Variable',
+      position: { x: 0, y: 0 },
       config: {
         operation: 'set-variable',
         variableName: 'count',

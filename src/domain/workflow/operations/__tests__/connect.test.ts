@@ -9,6 +9,7 @@ function createNode(id: string): WorkflowNode {
     id,
     type: 'end',
     label: 'End Node',
+    position: { x: 0, y: 0 },
   }
 }
 

@@ -14,12 +14,14 @@ describe('createAdjacencyList', () => {
         id: 'start-1',
         type: 'start',
         label: 'Start',
+        position: { x: 0, y: 0 },
         config: { initialValues: {} },
       },
       {
         id: 'action-1',
         type: 'action',
         label: 'Action',
+        position: { x: 0, y: 0 },
         config: {
           operation: 'increment-number',
           variableName: 'count',
@@ -30,6 +32,7 @@ describe('createAdjacencyList', () => {
         id: 'end-1',
         type: 'end',
         label: 'End',
+        position: { x: 0, y: 0 },
       },
     ],
     edges: [

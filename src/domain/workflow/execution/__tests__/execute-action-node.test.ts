@@ -7,6 +7,7 @@ function createActionNode(config: ActionNode['config']): ActionNode {
     id: 'action-1',
     type: 'action',
     label: 'Test Action',
+    position: { x: 0, y: 0 },
     config,
   }
 }

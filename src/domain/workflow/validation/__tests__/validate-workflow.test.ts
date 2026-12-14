@@ -7,6 +7,7 @@ const startNode: Workflow['nodes'][number] = {
   id: 'start-1',
   type: 'start',
   label: 'Start',
+  position: { x: 0, y: 0 },
   config: {
     initialValues: {},
   },
@@ -16,12 +17,14 @@ const endNode: Workflow['nodes'][number] = {
   id: 'end-1',
   type: 'end',
   label: 'End',
+  position: { x: 0, y: 0 },
 }
 
 const conditionNode: Workflow['nodes'][number] = {
   id: 'condition-1',
   type: 'condition',
   label: 'Condition',
+  position: { x: 0, y: 0 },
   config: {
     operator: 'equal',
     leftOperand: {
@@ -71,6 +74,7 @@ describe('validateWorkflow', () => {
         id: 'action-1',
         type: 'action',
         label: 'Action',
+        position: { x: 0, y: 0 },
         config: {
           operation: 'set-variable',
           variableName: 'count',
@@ -98,6 +102,7 @@ describe('validateWorkflow', () => {
         id: 'action-1',
         type: 'action',
         label: 'Action',
+        position: { x: 0, y: 0 },
         config: {
           operation: 'set-variable',
           variableName: 'count',
@@ -732,6 +737,7 @@ describe('validateWorkflow', () => {
         id: 'action-1',
         type: 'action',
         label: 'Action',
+        position: { x: 0, y: 0 },
         config: {
           operation: 'set-variable',
           variableName: 'count',
@@ -774,6 +780,7 @@ describe('validateWorkflow', () => {
         id: 'action-1',
         type: 'action',
         label: 'Action',
+        position: { x: 0, y: 0 },
         config: {
           operation: 'set-variable',
           variableName: 'count',
