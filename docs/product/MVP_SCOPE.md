@@ -110,7 +110,6 @@ The simulator must:
 Supported node execution statuses:
 
 - Pending
-- Running
 - Success
 - Skipped
 - Failed
@@ -240,4 +239,4 @@ A feature is complete when:
 
 ---
 
-**Current Status:** MVP scope defined — implementation not started.
+**Current Status:** MVP implementation in progress.
