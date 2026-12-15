@@ -1,5 +1,6 @@
 import type { WorkflowEdge } from '../models/workflow-edge'
 import type { WorkflowNode } from '../models/workflow-node'
+import { getReachableNodeIds } from '../graph/get-reachable-node-ids'
 
 export function createAdjacencyMap(
   nodes: WorkflowNode[],
@@ -66,26 +67,7 @@ export function findUnreachableNodeIds(
   adjacencyMap: Map<string, string[]>,
   startNodeId: string,
 ): string[] {
-  const reachable = new Set<string>()
-  const stack = [startNodeId]
+  const reachableNodeIds = getReachableNodeIds(adjacencyMap, startNodeId)
 
-  while (stack.length > 0) {
-    const currentNodeId = stack.pop()!
-
-    if (reachable.has(currentNodeId)) {
-      continue
-    }
-
-    reachable.add(currentNodeId)
-
-    const neighbors = adjacencyMap.get(currentNodeId) ?? []
-
-    for (const neighbor of neighbors) {
-      if (!reachable.has(neighbor)) {
-        stack.push(neighbor)
-      }
-    }
-  }
-
-  return Array.from(adjacencyMap.keys()).filter((nodeId) => !reachable.has(nodeId))
+  return Array.from(adjacencyMap.keys()).filter((nodeId) => !reachableNodeIds.has(nodeId))
 }

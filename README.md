@@ -24,12 +24,13 @@ FlowForge is under active development. The current implementation focuses on its
 - **Workflow Execution Engine:** Execute valid workflows locally without external services.
 - **Action Execution:** Support Set Variable, Increment Number, and Append Text operations.
 - **Conditional Branching:** Evaluate Equal, Greater Than, and Contains conditions with True/False branch selection.
-- **Execution Statuses:** Represent node execution states, including Pending, Running, Success, Skipped, and Failed.
+- **Execution Statuses:** Track node execution states, including `pending`, `success`, `skipped`, and `failed`.
 - **Execution Logs:** Generate structured logs for workflow execution.
+- **Execution Trace:** Capture an ordered, node-by-node execution history, including execution status, variable contexts before and after each node, selected condition branches, and execution errors.
 - **Error Handling:** Stop execution immediately when an execution error occurs.
 - **Automated Quality Checks:** Run formatting, linting, type checking, tests, and production builds through the project quality pipeline.
 
-> The workflow validation and execution engines currently operate at the domain level. A visual editor and interactive execution debugging experience are still planned.
+> The workflow validation and execution engines, including structured execution logs and traces, currently operate at the domain level. A visual editor and interactive execution debugging interface are still planned.
 
 ## Planned Features
 
