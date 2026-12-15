@@ -10,31 +10,41 @@ import type { ExecutionResult } from './types/execution-result'
 import type { ExecutionStatus } from './types/execution-status'
 import type { TraceStep } from './types/trace-step'
 import type { ConditionBranch } from '../types/condition-branch'
+import { getReachableNodeIds } from '../graph/get-reachable-node-ids'
 
-function getReachableNodeIds(
-  startNodeId: string,
-  outgoingEdgesBySource: Map<string, WorkflowEdge[]>,
-): Set<string> {
-  const reachableNodeIds = new Set<string>()
-  const pendingNodeIds = [startNodeId]
+type FailedExecutionResult = Extract<ExecutionResult, { status: 'failed' }>
 
-  while (pendingNodeIds.length > 0) {
-    const nodeId = pendingNodeIds.pop()
-
-    if (!nodeId || reachableNodeIds.has(nodeId)) {
-      continue
-    }
-
-    reachableNodeIds.add(nodeId)
-
-    const outgoingEdges = outgoingEdgesBySource.get(nodeId) ?? []
-
-    for (const edge of outgoingEdges) {
-      pendingNodeIds.push(edge.target)
+function skipPendingNodes(
+  nodes: WorkflowNode[],
+  nodeStatuses: Record<string, ExecutionStatus>,
+  addLog: (nodeId: string, event: ExecutionLogEntry['event'], message: string) => void,
+  shouldSkip: (node: WorkflowNode) => boolean,
+  getMessage: (node: WorkflowNode) => string,
+): void {
+  for (const node of nodes) {
+    if (nodeStatuses[node.id] === 'pending' && shouldSkip(node)) {
+      nodeStatuses[node.id] = 'skipped'
+      addLog(node.id, 'skipped', getMessage(node))
     }
   }
+}
 
-  return reachableNodeIds
+function buildFailureResult(
+  variables: ExecutionResult['variables'],
+  nodeStatuses: Record<string, ExecutionStatus>,
+  logs: ExecutionLogEntry[],
+  trace: TraceStep[],
+  error: ExecutionError,
+): FailedExecutionResult {
+  return {
+    status: 'failed',
+    variables,
+    nodeStatuses,
+    logs,
+    trace,
+    validationErrors: [],
+    error,
+  }
 }
 
 export function executeWorkflow(workflow: Workflow): ExecutionResult {
@@ -85,6 +95,15 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
     outgoingEdgesBySource.set(edge.source, outgoingEdges)
   }
 
+  const outgoingNodeIdsBySource = new Map<string, string[]>()
+
+  for (const edge of workflow.edges) {
+    const outgoingNodeIds = outgoingNodeIdsBySource.get(edge.source) ?? []
+
+    outgoingNodeIds.push(edge.target)
+    outgoingNodeIdsBySource.set(edge.source, outgoingNodeIds)
+  }
+
   const startNode = workflow.nodes.find((node) => node.type === 'start')
 
   if (!startNode) {
@@ -101,28 +120,18 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
         nodeId: currentNode.id,
       }
 
-      for (const node of workflow.nodes) {
-        if (nodeStatuses[node.id] === 'pending') {
-          nodeStatuses[node.id] = 'skipped'
-
-          const message =
-            node.id === currentNode.id
-              ? 'Node execution skipped because maximum step limit was exceeded'
-              : 'Node execution skipped'
-
-          addLog(node.id, 'skipped', message)
-        }
-      }
-
-      return {
-        status: 'failed',
-        variables,
+      skipPendingNodes(
+        workflow.nodes,
         nodeStatuses,
-        logs,
-        trace,
-        validationErrors: [],
-        error: executionError,
-      }
+        addLog,
+        () => true,
+        (node) =>
+          node.id === currentNode.id
+            ? 'Node execution skipped because maximum step limit was exceeded'
+            : 'Node execution skipped',
+      )
+
+      return buildFailureResult(variables, nodeStatuses, logs, trace, executionError)
     }
 
     addLog(currentNode.id, 'started', `${currentNode.type} node execution started`)
@@ -182,11 +191,14 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
           break
         }
 
-        const selectedReachableNodeIds = getReachableNodeIds(nextEdge.target, outgoingEdgesBySource)
+        const selectedReachableNodeIds = getReachableNodeIds(
+          outgoingNodeIdsBySource,
+          nextEdge.target,
+        )
 
         const unselectedReachableNodeIds = getReachableNodeIds(
+          outgoingNodeIdsBySource,
           unselectedEdge.target,
-          outgoingEdgesBySource,
         )
 
         nodesToSkip = new Set(
@@ -255,23 +267,15 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
         error: executionError,
       })
 
-      for (const node of workflow.nodes) {
-        if (nodeStatuses[node.id] === 'pending') {
-          nodeStatuses[node.id] = 'skipped'
-
-          addLog(node.id, 'skipped', 'Node execution skipped')
-        }
-      }
-
-      return {
-        status: 'failed',
-        variables,
+      skipPendingNodes(
+        workflow.nodes,
         nodeStatuses,
-        logs,
-        trace,
-        validationErrors: [],
-        error: executionError,
-      }
+        addLog,
+        () => true,
+        () => 'Node execution skipped',
+      )
+
+      return buildFailureResult(variables, nodeStatuses, logs, trace, executionError)
     }
 
     trace.push({
@@ -287,13 +291,13 @@ export function executeWorkflow(workflow: Workflow): ExecutionResult {
 
     addLog(currentNode.id, 'succeeded', `${currentNode.type} node execution completed`)
 
-    for (const node of workflow.nodes) {
-      if (nodesToSkip.has(node.id) && nodeStatuses[node.id] === 'pending') {
-        nodeStatuses[node.id] = 'skipped'
-
-        addLog(node.id, 'skipped', 'Node belongs to an unselected condition branch')
-      }
-    }
+    skipPendingNodes(
+      workflow.nodes,
+      nodeStatuses,
+      addLog,
+      (node) => nodesToSkip.has(node.id),
+      () => 'Node belongs to an unselected condition branch',
+    )
 
     if (!nextNode) {
       throw new Error('Execution path must resolve to a valid next node')
