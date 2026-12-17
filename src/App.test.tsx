@@ -1,17 +1,29 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { ReactFlow } from '@xyflow/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from './App'
 
+vi.mock('@xyflow/react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@xyflow/react')>()
+
+  return {
+    ...actual,
+    ReactFlow: vi.fn(() => <div data-testid="react-flow" />),
+  }
+})
+
 describe('App', () => {
-  it('renders the FlowForge welcome heading', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('renders the workflow editor canvas', () => {
     render(<App />)
 
-    expect(
-      screen.getByRole('heading', {
-        name: 'Build workflows with clarity.',
-      }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Workflow editor' })).toBeInTheDocument()
+    expect(screen.getByTestId('react-flow')).toBeInTheDocument()
+    expect(ReactFlow).toHaveBeenCalledOnce()
   })
 
   it('renders the primary application landmarks', () => {
