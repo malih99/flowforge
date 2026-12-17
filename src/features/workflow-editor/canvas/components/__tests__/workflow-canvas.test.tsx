@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { ReactFlow } from '@xyflow/react'
-import type { Edge, Node } from '@xyflow/react'
+import type { Connection, Edge, Node } from '@xyflow/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { WorkflowCanvasEdge, WorkflowCanvasNode } from '../../types'
@@ -23,7 +23,103 @@ type ReactFlowProps = {
   onEdgesChange: (changes: never) => void
   nodeTypes: Record<string, unknown>
   onConnect: (connection: never) => void
+  isValidConnection: (connection: Connection) => boolean
   fitView?: boolean
+}
+
+function createNode(
+  id: string,
+  type: 'start' | 'action' | 'condition' | 'end',
+): WorkflowCanvasNode {
+  const position = { x: 0, y: 0 }
+
+  if (type === 'start') {
+    return {
+      id,
+      type,
+      position,
+      data: {
+        node: {
+          id,
+          type,
+          label: 'Start',
+          position,
+          config: { initialValues: {} },
+        },
+      },
+    }
+  }
+
+  if (type === 'action') {
+    return {
+      id,
+      type,
+      position,
+      data: {
+        node: {
+          id,
+          type,
+          label: 'Action',
+          position,
+          config: {
+            operation: 'increment-number',
+            variableName: 'counter',
+            amount: 1,
+          },
+        },
+      },
+    }
+  }
+
+  if (type === 'condition') {
+    return {
+      id,
+      type,
+      position,
+      data: {
+        node: {
+          id,
+          type,
+          label: 'Condition',
+          position,
+          config: {
+            operator: 'equal',
+            leftOperand: { kind: 'literal', value: 1 },
+            rightOperand: { kind: 'literal', value: 1 },
+          },
+        },
+      },
+    }
+  }
+
+  return {
+    id,
+    type,
+    position,
+    data: {
+      node: {
+        id,
+        type,
+        label: 'End',
+        position,
+      },
+    },
+  }
+}
+
+function createEdge(source: string, target: string, sourceHandle?: string): WorkflowCanvasEdge {
+  return {
+    id: `${source}-${sourceHandle ?? 'default'}-${target}`,
+    source,
+    target,
+    ...(sourceHandle !== undefined && { sourceHandle }),
+    data: {
+      id: `${source}-${sourceHandle ?? 'default'}-${target}`,
+      source,
+      target,
+      ...(sourceHandle === 'true' || sourceHandle === 'false' ? { branch: sourceHandle } : {}),
+    },
+  }
 }
 
 function getReactFlowProps(): ReactFlowProps {
@@ -226,6 +322,197 @@ describe('WorkflowCanvas', () => {
     getReactFlowProps().onConnect(connection as never)
 
     expect(onConnect).toHaveBeenCalledWith(connection)
+  })
+
+  it('allows a Start or Action node to have only one outgoing connection', () => {
+    const startNode = createNode('start-1', 'start')
+    const actionNode = createNode('action-1', 'action')
+    const targetNode = createNode('end-1', 'end')
+
+    const renderCanvas = (nodes: WorkflowCanvasNode[], edges: WorkflowCanvasEdge[]) => {
+      render(
+        <WorkflowCanvas
+          nodes={nodes}
+          edges={edges}
+          onNodePositionChange={vi.fn()}
+          onNodeSelectionChange={vi.fn()}
+          onEdgeSelectionChange={vi.fn()}
+          onConnect={vi.fn()}
+          onNodeDelete={vi.fn()}
+          onEdgeDelete={vi.fn()}
+        />,
+      )
+
+      return getReactFlowProps().isValidConnection
+    }
+
+    const validateEmptyStart = renderCanvas([startNode, targetNode], [])
+    expect(
+      validateEmptyStart({
+        source: 'start-1',
+        target: 'end-1',
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    ).toBe(true)
+
+    const validateConnectedStart = renderCanvas(
+      [startNode, actionNode, targetNode],
+      [createEdge('start-1', 'action-1')],
+    )
+    expect(
+      validateConnectedStart({
+        source: 'start-1',
+        target: 'end-1',
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    ).toBe(false)
+
+    const validateConnectedAction = renderCanvas(
+      [actionNode, targetNode],
+      [createEdge('action-1', 'end-1')],
+    )
+    expect(
+      validateConnectedAction({
+        source: 'action-1',
+        target: 'end-1',
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    ).toBe(false)
+  })
+
+  it('allows one connection per Condition branch', () => {
+    const conditionNode = createNode('condition-1', 'condition')
+    const trueTarget = createNode('action-1', 'action')
+    const falseTarget = createNode('action-2', 'action')
+
+    render(
+      <WorkflowCanvas
+        nodes={[conditionNode, trueTarget, falseTarget]}
+        edges={[createEdge('condition-1', 'action-1', 'true')]}
+        onNodePositionChange={vi.fn()}
+        onNodeSelectionChange={vi.fn()}
+        onEdgeSelectionChange={vi.fn()}
+        onConnect={vi.fn()}
+        onNodeDelete={vi.fn()}
+        onEdgeDelete={vi.fn()}
+      />,
+    )
+
+    const validate = getReactFlowProps().isValidConnection
+
+    expect(
+      validate({
+        source: 'condition-1',
+        target: 'action-2',
+        sourceHandle: 'false',
+        targetHandle: null,
+      }),
+    ).toBe(true)
+
+    expect(
+      validate({
+        source: 'condition-1',
+        target: 'action-2',
+        sourceHandle: 'true',
+        targetHandle: null,
+      }),
+    ).toBe(false)
+
+    expect(
+      validate({
+        source: 'condition-1',
+        target: 'action-2',
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    ).toBe(false)
+  })
+
+  it('rejects self-connections, missing nodes, connections into Start, and connections from End', () => {
+    const startNode = createNode('start-1', 'start')
+    const actionNode = createNode('action-1', 'action')
+    const endNode = createNode('end-1', 'end')
+
+    render(
+      <WorkflowCanvas
+        nodes={[startNode, actionNode, endNode]}
+        edges={[]}
+        onNodePositionChange={vi.fn()}
+        onNodeSelectionChange={vi.fn()}
+        onEdgeSelectionChange={vi.fn()}
+        onConnect={vi.fn()}
+        onNodeDelete={vi.fn()}
+        onEdgeDelete={vi.fn()}
+      />,
+    )
+
+    const validate = getReactFlowProps().isValidConnection
+
+    expect(
+      validate({
+        source: 'action-1',
+        target: 'action-1',
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    ).toBe(false)
+
+    expect(
+      validate({
+        source: 'missing',
+        target: 'action-1',
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    ).toBe(false)
+
+    expect(
+      validate({
+        source: 'action-1',
+        target: 'start-1',
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    ).toBe(false)
+
+    expect(
+      validate({
+        source: 'end-1',
+        target: 'action-1',
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    ).toBe(false)
+  })
+
+  it('ignores invalid handles when checking whether a default output is occupied', () => {
+    const actionNode = createNode('action-1', 'action')
+    const targetNode = createNode('end-1', 'end')
+
+    render(
+      <WorkflowCanvas
+        nodes={[actionNode, targetNode]}
+        edges={[createEdge('action-1', 'end-1', 'invalid-handle')]}
+        onNodePositionChange={vi.fn()}
+        onNodeSelectionChange={vi.fn()}
+        onEdgeSelectionChange={vi.fn()}
+        onConnect={vi.fn()}
+        onNodeDelete={vi.fn()}
+        onEdgeDelete={vi.fn()}
+      />,
+    )
+
+    expect(
+      getReactFlowProps().isValidConnection({
+        source: 'action-1',
+        target: 'end-1',
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    ).toBe(true)
   })
 
   it('does not forward a position change without a position', () => {
