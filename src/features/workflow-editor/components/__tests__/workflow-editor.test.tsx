@@ -1,0 +1,233 @@
+import { act, render, screen } from '@testing-library/react'
+import { vi, describe, expect, it, beforeEach } from 'vitest'
+
+import type { Workflow } from '../../../../domain/workflow/models/workflow'
+import { WorkflowCanvas } from '../../canvas/components/workflow-canvas'
+import { WorkflowEditor } from '../workflow-editor'
+
+vi.mock('../../canvas/components/workflow-canvas', () => ({
+  WorkflowCanvas: vi.fn(() => <div data-testid="workflow-canvas" />),
+}))
+
+const initialWorkflow: Workflow = {
+  id: 'workflow-1',
+  name: 'Test Workflow',
+  description: 'Workflow editor test',
+  nodes: [
+    {
+      id: 'start-1',
+      type: 'start',
+      label: 'Start',
+      position: { x: 100, y: 100 },
+      config: { initialValues: {} },
+    },
+    {
+      id: 'end-1',
+      type: 'end',
+      label: 'End',
+      position: { x: 400, y: 100 },
+    },
+    {
+      id: 'action-1',
+      type: 'action',
+      label: 'Action',
+      position: { x: 250, y: 250 },
+      config: {
+        operation: 'set-variable',
+        variableName: 'result',
+        value: 'done',
+      },
+    },
+  ],
+  edges: [
+    {
+      id: 'edge-1',
+      source: 'start-1',
+      target: 'end-1',
+    },
+  ],
+  createdAt: '2026-12-10T10:00:00.000Z',
+  updatedAt: '2026-12-10T10:00:00.000Z',
+}
+
+describe('WorkflowEditor', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('does not rerender when deleting a non-existing node', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const initialProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(vi.mocked(WorkflowCanvas)).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      initialProps?.onNodeDelete('missing-node')
+    })
+
+    expect(vi.mocked(WorkflowCanvas)).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears node selection when an edge is selected', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const initialProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      initialProps?.onNodeSelectionChange('start-1', true)
+    })
+
+    const nodeSelectedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(nodeSelectedProps?.nodes.find((node) => node.id === 'start-1')?.selected).toBe(true)
+
+    act(() => {
+      nodeSelectedProps?.onEdgeSelectionChange('edge-1', true)
+    })
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.edges[0]?.selected).toBe(true)
+    expect(updatedProps?.nodes.find((node) => node.id === 'start-1')?.selected).toBe(false)
+  })
+
+  it('clears edge selection when a node is selected', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const initialProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      initialProps?.onEdgeSelectionChange('edge-1', true)
+    })
+
+    const edgeSelectedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(edgeSelectedProps?.edges[0]?.selected).toBe(true)
+
+    act(() => {
+      edgeSelectedProps?.onNodeSelectionChange('start-1', true)
+    })
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.nodes.find((node) => node.id === 'start-1')?.selected).toBe(true)
+    expect(updatedProps?.edges[0]?.selected).toBe(false)
+  })
+
+  it('removes an edge without removing its connected nodes', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const initialProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      initialProps?.onEdgeDelete('edge-1')
+    })
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.nodes).toHaveLength(3)
+    expect(updatedProps?.edges).toHaveLength(0)
+  })
+
+  it('removes a node and its connected edges', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const initialProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      initialProps?.onNodeDelete('start-1')
+    })
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.nodes).toHaveLength(2)
+    expect(updatedProps?.nodes.some((node) => node.id === 'start-1')).toBe(false)
+    expect(updatedProps?.edges).toHaveLength(0)
+  })
+
+  it('converts a canvas connection into a domain edge', () => {
+    vi.spyOn(crypto, 'randomUUID').mockReturnValue('550e8400-e29b-41d4-a716-446655440000')
+
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const initialProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      initialProps?.onConnect({
+        source: 'start-1',
+        target: 'action-1',
+        sourceHandle: 'true',
+        targetHandle: null,
+      })
+    })
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.edges).toHaveLength(2)
+
+    expect(updatedProps?.edges[1]).toMatchObject({
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      source: 'start-1',
+      target: 'action-1',
+      sourceHandle: 'true',
+      data: {
+        branch: 'true',
+      },
+    })
+  })
+
+  it('updates the domain node position when a canvas node moves', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const initialProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      initialProps?.onNodePositionChange('start-1', { x: 250, y: 180 })
+    })
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.nodes[0]).toMatchObject({
+      id: 'start-1',
+      position: { x: 250, y: 180 },
+    })
+  })
+
+  it('renders the workflow canvas', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    expect(screen.getByTestId('workflow-canvas')).toBeInTheDocument()
+  })
+
+  it('converts domain nodes and edges to canvas elements', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const props = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(props).toBeDefined()
+    expect(props?.nodes).toHaveLength(3)
+    expect(props?.edges).toHaveLength(1)
+
+    expect(props?.nodes[0]).toMatchObject({
+      id: 'start-1',
+      type: 'start',
+      position: { x: 100, y: 100 },
+      selected: false,
+    })
+
+    expect(props?.nodes[2]).toMatchObject({
+      id: 'action-1',
+      type: 'action',
+      position: { x: 250, y: 250 },
+      selected: false,
+    })
+
+    expect(props?.edges[0]).toMatchObject({
+      id: 'edge-1',
+      source: 'start-1',
+      target: 'end-1',
+      selected: false,
+    })
+  })
+})

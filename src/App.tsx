@@ -1,5 +1,8 @@
 import './App.css'
 
+import { WorkflowEditor } from './features/workflow-editor/components/workflow-editor'
+import { initialWorkflow } from './features/workflow-editor/data/initial-workflow'
+
 function App() {
   return (
     <div className="app-shell">
@@ -42,29 +45,9 @@ function App() {
         </header>
 
         <main className="workspace">
-          <section className="welcome-panel" aria-labelledby="welcome-title">
-            <div className="welcome-kicker">
-              <span className="welcome-kicker-line" aria-hidden="true" />
-              WORKFLOW ENGINEERING
-            </div>
-
-            <h1 id="welcome-title">Build workflows with clarity.</h1>
-
-            <p className="welcome-description">
-              Design, validate, and simulate workflows in one developer-focused workspace.
-            </p>
-
-            <div className="capability-list" aria-label="Planned capabilities">
-              <span>Visual design</span>
-              <span>Validation</span>
-              <span>Simulation</span>
-            </div>
+          <section className="workspace-editor" aria-label="Workflow editor">
+            <WorkflowEditor initialWorkflow={initialWorkflow} />
           </section>
-
-          <footer className="workspace-footer">
-            <span>FLOWFORGE</span>
-            <span>LOCAL-FIRST WORKFLOW ENGINEERING</span>
-          </footer>
         </main>
       </div>
     </div>
