@@ -4,51 +4,92 @@ import type { WorkflowNode } from '../../../../../domain/workflow/models/workflo
 import type { WorkflowCanvasNode } from '../../types'
 import { toDomainNode } from '../to-domain-node'
 
-function createCanvasNode(): WorkflowCanvasNode {
-  const node: WorkflowNode = {
-    id: 'node-1',
-    type: 'end',
-    label: 'End Node',
-    position: { x: 100, y: 200 },
-  }
-
-  return {
-    id: node.id,
-    type: node.type,
-    position: { x: 300, y: 400 },
-    data: { node },
-  }
-}
+const movedPosition = { x: 300, y: 400 }
 
 describe('toDomainNode', () => {
-  it('updates the domain node position from the canvas node', () => {
-    const canvasNode = createCanvasNode()
-
-    const result = toDomainNode(canvasNode)
-
-    expect(result.position).toEqual({ x: 300, y: 400 })
-  })
-
-  it('preserves the original domain node properties', () => {
-    const canvasNode = createCanvasNode()
+  it.each<WorkflowNode>([
+    {
+      id: 'start-1',
+      type: 'start',
+      label: 'Start',
+      position: { x: 100, y: 200 },
+      config: {
+        initialValues: {
+          username: 'Malih',
+          age: 26,
+          isActive: true,
+        },
+      },
+    },
+    {
+      id: 'action-1',
+      type: 'action',
+      label: 'Increment',
+      position: { x: 200, y: 300 },
+      config: {
+        operation: 'increment-number',
+        variableName: 'counter',
+        amount: 2,
+      },
+    },
+    {
+      id: 'condition-1',
+      type: 'condition',
+      label: 'Check counter',
+      position: { x: 300, y: 400 },
+      config: {
+        operator: 'greater-than',
+        leftOperand: {
+          kind: 'variable',
+          variableName: 'counter',
+        },
+        rightOperand: {
+          kind: 'literal',
+          value: 10,
+        },
+      },
+    },
+    {
+      id: 'end-1',
+      type: 'end',
+      label: 'End',
+      position: { x: 400, y: 500 },
+    },
+  ])('preserves domain data and updates position: $type', (node) => {
+    const canvasNode: WorkflowCanvasNode = {
+      id: node.id,
+      type: node.type,
+      position: movedPosition,
+      data: { node },
+    }
 
     const result = toDomainNode(canvasNode)
 
     expect(result).toEqual({
-      id: 'node-1',
-      type: 'end',
-      label: 'End Node',
-      position: { x: 300, y: 400 },
+      ...node,
+      position: movedPosition,
     })
   })
 
   it('does not mutate the original domain node', () => {
-    const canvasNode = createCanvasNode()
-    const originalNode = canvasNode.data.node
+    const originalNode: WorkflowNode = {
+      id: 'end-1',
+      type: 'end',
+      label: 'End',
+      position: { x: 100, y: 200 },
+    }
 
-    toDomainNode(canvasNode)
+    const canvasNode: WorkflowCanvasNode = {
+      id: originalNode.id,
+      type: originalNode.type,
+      position: movedPosition,
+      data: { node: originalNode },
+    }
 
-    expect(canvasNode.data.node).toBe(originalNode)
+    const result = toDomainNode(canvasNode)
+
+    expect(result).not.toBe(originalNode)
     expect(originalNode.position).toEqual({ x: 100, y: 200 })
+    expect(result.position).toEqual(movedPosition)
   })
 })
