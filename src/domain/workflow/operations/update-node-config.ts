@@ -14,6 +14,12 @@ export function updateNodeConfig(
   workflow: Workflow,
   nodeId: string,
   config: ActionConfig | ConditionConfig,
+): Workflow
+
+export function updateNodeConfig(
+  workflow: Workflow,
+  nodeId: string,
+  config: ActionConfig | ConditionConfig,
 ): Workflow {
   const node = workflow.nodes.find((item) => item.id === nodeId)
 
