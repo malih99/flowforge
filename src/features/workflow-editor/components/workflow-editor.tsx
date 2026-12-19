@@ -1,42 +1,39 @@
-import { useState } from 'react'
 import type { Connection } from '@xyflow/react'
 
 import type { Workflow } from '../../../domain/workflow/models/workflow'
-import { connect } from '../../../domain/workflow/operations/connect'
-import { disconnect } from '../../../domain/workflow/operations/disconnect'
-import { moveNode } from '../../../domain/workflow/operations/move-node'
-import { removeNode } from '../../../domain/workflow/operations/remove-node'
 import type { WorkflowEdge } from '../../../domain/workflow/models/workflow-edge'
 
 import { toCanvasEdge } from '../canvas/adapters/to-canvas-edge'
 import { toCanvasNode } from '../canvas/adapters/to-canvas-node'
 import { WorkflowCanvas } from '../canvas/components/workflow-canvas'
+import { WorkflowEditorStoreProvider } from '../store/workflow-editor-store-provider'
+import { useWorkflowEditorStore } from '../store/use-workflow-editor-store'
 
 type WorkflowEditorProps = {
   initialWorkflow: Workflow
 }
 
 export function WorkflowEditor({ initialWorkflow }: WorkflowEditorProps) {
-  const [workflow, setWorkflow] = useState(initialWorkflow)
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
-  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
+  return (
+    <WorkflowEditorStoreProvider initialWorkflow={initialWorkflow}>
+      <WorkflowEditorContent />
+    </WorkflowEditorStoreProvider>
+  )
+}
 
-  function updateWorkflow(operation: (current: Workflow) => Workflow) {
-    const updatedAt = new Date().toISOString()
+function WorkflowEditorContent() {
+  const workflow = useWorkflowEditorStore((state) => state.workflow)
+  const selectedNodeId = useWorkflowEditorStore((state) => state.selectedNodeId)
+  const selectedEdgeId = useWorkflowEditorStore((state) => state.selectedEdgeId)
 
-    setWorkflow((current) => {
-      const updated = operation(current)
+  const addConnection = useWorkflowEditorStore((state) => state.connectWorkflowNodes)
+  const moveWorkflowNode = useWorkflowEditorStore((state) => state.moveWorkflowNode)
+  const removeWorkflowNode = useWorkflowEditorStore((state) => state.removeWorkflowNode)
+  const disconnectWorkflowNodes = useWorkflowEditorStore((state) => state.disconnectWorkflowNodes)
 
-      if (updated === current) {
-        return current
-      }
-
-      return {
-        ...updated,
-        updatedAt,
-      }
-    })
-  }
+  const selectNode = useWorkflowEditorStore((state) => state.selectNode)
+  const selectEdge = useWorkflowEditorStore((state) => state.selectEdge)
+  const clearSelection = useWorkflowEditorStore((state) => state.clearSelection)
 
   function handleConnect(connection: Connection) {
     const { source, target, sourceHandle } = connection
@@ -54,20 +51,23 @@ export function WorkflowEditor({ initialWorkflow }: WorkflowEditorProps) {
       ...(branch !== undefined && { branch }),
     }
 
-    updateWorkflow((current) => connect(current, edge))
+    addConnection(edge)
   }
 
   function handleNodeDelete(nodeId: string) {
-    setSelectedNodeId((current) => (current === nodeId ? null : current))
-    setSelectedEdgeId(null)
+    removeWorkflowNode(nodeId)
 
-    updateWorkflow((current) => removeNode(current, nodeId))
+    if (selectedNodeId === nodeId || selectedEdgeId !== null) {
+      clearSelection()
+    }
   }
 
   function handleEdgeDelete(edgeId: string) {
-    setSelectedEdgeId((current) => (current === edgeId ? null : current))
+    disconnectWorkflowNodes(edgeId)
 
-    updateWorkflow((current) => disconnect(current, edgeId))
+    if (selectedEdgeId === edgeId) {
+      clearSelection()
+    }
   }
 
   const nodes = workflow.nodes.map((node) => ({
@@ -84,33 +84,19 @@ export function WorkflowEditor({ initialWorkflow }: WorkflowEditorProps) {
     <WorkflowCanvas
       nodes={nodes}
       edges={edges}
-      onNodePositionChange={(nodeId, position) => {
-        updateWorkflow((current) => moveNode(current, nodeId, position))
-      }}
+      onNodePositionChange={moveWorkflowNode}
       onNodeSelectionChange={(nodeId, selected) => {
-        setSelectedNodeId((current) => {
-          if (selected) {
-            return nodeId
-          }
-
-          return current === nodeId ? null : current
-        })
-
         if (selected) {
-          setSelectedEdgeId(null)
+          selectNode(nodeId)
+        } else if (selectedNodeId === nodeId) {
+          selectNode(null)
         }
       }}
       onEdgeSelectionChange={(edgeId, selected) => {
-        setSelectedEdgeId((current) => {
-          if (selected) {
-            return edgeId
-          }
-
-          return current === edgeId ? null : current
-        })
-
         if (selected) {
-          setSelectedNodeId(null)
+          selectEdge(edgeId)
+        } else if (selectedEdgeId === edgeId) {
+          selectEdge(null)
         }
       }}
       onConnect={handleConnect}
