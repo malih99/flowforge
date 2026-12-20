@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { vi, describe, expect, it, beforeEach } from 'vitest'
 
 import type { Workflow } from '../../../../domain/workflow/models/workflow'
@@ -52,7 +52,33 @@ const initialWorkflow: Workflow = {
 
 describe('WorkflowEditor', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.restoreAllMocks()
+  })
+
+  it('adds and selects an action node when its palette button is clicked', () => {
+    const newNodeId = '550e8400-e29b-41d4-a716-446655440002'
+
+    vi.spyOn(crypto, 'randomUUID').mockReturnValue(newNodeId)
+
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Action node' }))
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.nodes).toHaveLength(4)
+
+    expect(updatedProps?.nodes.find((node) => node.id === newNodeId)).toMatchObject({
+      id: newNodeId,
+      type: 'action',
+      selected: true,
+      data: {
+        node: {
+          type: 'action',
+          label: 'New Action',
+        },
+      },
+    })
   })
 
   it('does not rerender when deleting a non-existing node', () => {
@@ -147,7 +173,7 @@ describe('WorkflowEditor', () => {
   })
 
   it('converts a canvas connection into a domain edge', () => {
-    vi.spyOn(crypto, 'randomUUID').mockReturnValue('550e8400-e29b-41d4-a716-446655440000')
+    vi.spyOn(crypto, 'randomUUID').mockReturnValue('550e8400-e29b-41d4-a716-446655440001')
 
     render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
 
@@ -167,7 +193,7 @@ describe('WorkflowEditor', () => {
     expect(updatedProps?.edges).toHaveLength(2)
 
     expect(updatedProps?.edges[1]).toMatchObject({
-      id: '550e8400-e29b-41d4-a716-446655440000',
+      id: '550e8400-e29b-41d4-a716-446655440001',
       source: 'start-1',
       target: 'action-1',
       sourceHandle: 'true',

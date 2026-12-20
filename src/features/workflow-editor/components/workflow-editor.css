@@ -1,0 +1,35 @@
+.workflow-editor {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  min-height: 520px;
+  height: 100%;
+}
+
+.workflow-editor > .workflow-canvas {
+  min-width: 0;
+  min-height: 520px;
+}
+
+@media (max-width: 768px) {
+  .workflow-editor {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(400px, 1fr);
+  }
+
+  .node-palette {
+    min-width: 0;
+  }
+
+  .node-palette__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .node-palette__button {
+    width: auto;
+    min-width: 110px;
+    flex: 1;
+  }
+}
