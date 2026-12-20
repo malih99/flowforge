@@ -6,8 +6,12 @@ import type { WorkflowEdge } from '../../../domain/workflow/models/workflow-edge
 import { toCanvasEdge } from '../canvas/adapters/to-canvas-edge'
 import { toCanvasNode } from '../canvas/adapters/to-canvas-node'
 import { WorkflowCanvas } from '../canvas/components/workflow-canvas'
+import { createWorkflowNode } from '../factories/create-workflow-node'
+import { NodePalette } from './node-palette'
 import { WorkflowEditorStoreProvider } from '../store/workflow-editor-store-provider'
 import { useWorkflowEditorStore } from '../store/use-workflow-editor-store'
+
+import './workflow-editor.css'
 
 type WorkflowEditorProps = {
   initialWorkflow: Workflow
@@ -26,6 +30,7 @@ function WorkflowEditorContent() {
   const selectedNodeId = useWorkflowEditorStore((state) => state.selectedNodeId)
   const selectedEdgeId = useWorkflowEditorStore((state) => state.selectedEdgeId)
 
+  const addWorkflowNode = useWorkflowEditorStore((state) => state.addWorkflowNode)
   const addConnection = useWorkflowEditorStore((state) => state.connectWorkflowNodes)
   const moveWorkflowNode = useWorkflowEditorStore((state) => state.moveWorkflowNode)
   const removeWorkflowNode = useWorkflowEditorStore((state) => state.removeWorkflowNode)
@@ -34,6 +39,27 @@ function WorkflowEditorContent() {
   const selectNode = useWorkflowEditorStore((state) => state.selectNode)
   const selectEdge = useWorkflowEditorStore((state) => state.selectEdge)
   const clearSelection = useWorkflowEditorStore((state) => state.clearSelection)
+
+  const hasStartNode = workflow.nodes.some((node) => node.type === 'start')
+
+  function handleAddNode(type: 'start' | 'action' | 'condition' | 'end') {
+    if (type === 'start' && hasStartNode) {
+      return
+    }
+
+    const nodeId = crypto.randomUUID()
+    const nodeIndex = workflow.nodes.length - 2
+
+    const position = {
+      x: 250 + (Math.max(0, nodeIndex) % 2) * 220,
+      y: 300 + Math.floor(Math.max(0, nodeIndex) / 2) * 160,
+    }
+
+    const node = createWorkflowNode(type, nodeId, position)
+
+    addWorkflowNode(node)
+    selectNode(nodeId)
+  }
 
   function handleConnect(connection: Connection) {
     const { source, target, sourceHandle } = connection
@@ -81,27 +107,31 @@ function WorkflowEditorContent() {
   }))
 
   return (
-    <WorkflowCanvas
-      nodes={nodes}
-      edges={edges}
-      onNodePositionChange={moveWorkflowNode}
-      onNodeSelectionChange={(nodeId, selected) => {
-        if (selected) {
-          selectNode(nodeId)
-        } else if (selectedNodeId === nodeId) {
-          selectNode(null)
-        }
-      }}
-      onEdgeSelectionChange={(edgeId, selected) => {
-        if (selected) {
-          selectEdge(edgeId)
-        } else if (selectedEdgeId === edgeId) {
-          selectEdge(null)
-        }
-      }}
-      onConnect={handleConnect}
-      onNodeDelete={handleNodeDelete}
-      onEdgeDelete={handleEdgeDelete}
-    />
+    <div className="workflow-editor">
+      <NodePalette hasStartNode={hasStartNode} onAddNode={handleAddNode} />
+
+      <WorkflowCanvas
+        nodes={nodes}
+        edges={edges}
+        onNodePositionChange={moveWorkflowNode}
+        onNodeSelectionChange={(nodeId, selected) => {
+          if (selected) {
+            selectNode(nodeId)
+          } else if (selectedNodeId === nodeId) {
+            selectNode(null)
+          }
+        }}
+        onEdgeSelectionChange={(edgeId, selected) => {
+          if (selected) {
+            selectEdge(edgeId)
+          } else if (selectedEdgeId === edgeId) {
+            selectEdge(null)
+          }
+        }}
+        onConnect={handleConnect}
+        onNodeDelete={handleNodeDelete}
+        onEdgeDelete={handleEdgeDelete}
+      />
+    </div>
   )
 }
