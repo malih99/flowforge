@@ -26,6 +26,30 @@ describe('NodePalette', () => {
   })
 
   it.each(['start', 'action', 'condition', 'end'] as const)(
+    'sets the dragged node type to %s',
+    (type) => {
+      const dataTransfer = {
+        setData: vi.fn(),
+        effectAllowed: '',
+      }
+
+      render(<NodePalette hasStartNode={false} onAddNode={vi.fn()} />)
+
+      const label = type.charAt(0).toUpperCase() + type.slice(1)
+
+      fireEvent.dragStart(screen.getByRole('button', { name: `Add ${label} node` }), {
+        dataTransfer,
+      })
+
+      expect(dataTransfer.setData).toHaveBeenCalledExactlyOnceWith(
+        'application/flowforge-node-type',
+        type,
+      )
+      expect(dataTransfer.effectAllowed).toBe('copy')
+    },
+  )
+
+  it.each(['start', 'action', 'condition', 'end'] as const)(
     'calls onAddNode with %s when its button is clicked',
     (type) => {
       const onAddNode = vi.fn()

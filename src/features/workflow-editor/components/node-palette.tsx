@@ -1,10 +1,15 @@
+import type { DragEvent } from 'react'
+
 import type { WorkflowNodeType } from '../factories/create-workflow-node'
+
 import './node-palette.css'
 
 type NodePaletteProps = {
   hasStartNode: boolean
   onAddNode: (type: WorkflowNodeType) => void
 }
+
+const NODE_DRAG_TYPE = 'application/flowforge-node-type'
 
 const nodeOptions: {
   type: WorkflowNodeType
@@ -17,6 +22,11 @@ const nodeOptions: {
 ]
 
 export function NodePalette({ hasStartNode, onAddNode }: NodePaletteProps) {
+  function handleDragStart(event: DragEvent<HTMLButtonElement>, type: WorkflowNodeType) {
+    event.dataTransfer.setData(NODE_DRAG_TYPE, type)
+    event.dataTransfer.effectAllowed = 'copy'
+  }
+
   return (
     <aside className="node-palette" aria-label="Node Palette">
       <h2 className="node-palette__title">Node Palette</h2>
@@ -31,6 +41,8 @@ export function NodePalette({ hasStartNode, onAddNode }: NodePaletteProps) {
               type="button"
               className={`node-palette__button node-palette__button--${type}`}
               onClick={() => onAddNode(type)}
+              onDragStart={(event) => handleDragStart(event, type)}
+              draggable={!isDisabled}
               disabled={isDisabled}
               aria-label={`Add ${label} node`}
             >

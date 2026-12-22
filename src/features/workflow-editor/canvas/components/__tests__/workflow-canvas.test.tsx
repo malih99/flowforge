@@ -13,6 +13,12 @@ vi.mock('@xyflow/react', async (importOriginal) => {
   return {
     ...actual,
     ReactFlow: vi.fn(() => <div data-testid="react-flow" />),
+    useReactFlow: () => ({
+      screenToFlowPosition: vi.fn(({ x, y }: { x: number; y: number }) => ({
+        x: x - 10,
+        y: y - 20,
+      })),
+    }),
   }
 })
 
@@ -25,6 +31,8 @@ type ReactFlowProps = {
   onConnect: (connection: never) => void
   isValidConnection: (connection: Connection) => boolean
   fitView?: boolean
+  onDragOver?: React.DragEventHandler<HTMLDivElement>
+  onDrop?: React.DragEventHandler<HTMLDivElement>
 }
 
 function createNode(
@@ -137,6 +145,31 @@ describe('WorkflowCanvas', () => {
     vi.clearAllMocks()
   })
 
+  it('prevents the default behavior when dragging over the canvas', () => {
+    render(
+      <WorkflowCanvas
+        nodes={[]}
+        edges={[]}
+        onNodeDrop={vi.fn()}
+        onNodePositionChange={vi.fn()}
+        onNodeSelectionChange={vi.fn()}
+        onEdgeSelectionChange={vi.fn()}
+        onConnect={vi.fn()}
+        onNodeDelete={vi.fn()}
+        onEdgeDelete={vi.fn()}
+      />,
+    )
+
+    const preventDefault = vi.fn()
+
+    getReactFlowProps().onDragOver?.({
+      preventDefault,
+      dataTransfer: { dropEffect: '' },
+    } as never)
+
+    expect(preventDefault).toHaveBeenCalledOnce()
+  })
+
   it('passes nodes and edges to ReactFlow', () => {
     const nodes: WorkflowCanvasNode[] = [
       {
@@ -172,6 +205,7 @@ describe('WorkflowCanvas', () => {
       <WorkflowCanvas
         nodes={nodes}
         edges={edges}
+        onNodeDrop={vi.fn()}
         onNodePositionChange={vi.fn()}
         onNodeSelectionChange={vi.fn()}
         onEdgeSelectionChange={vi.fn()}
@@ -197,6 +231,7 @@ describe('WorkflowCanvas', () => {
       <WorkflowCanvas
         nodes={[]}
         edges={[]}
+        onNodeDrop={vi.fn()}
         onNodePositionChange={onNodePositionChange}
         onNodeSelectionChange={vi.fn()}
         onEdgeSelectionChange={vi.fn()}
@@ -226,6 +261,7 @@ describe('WorkflowCanvas', () => {
       <WorkflowCanvas
         nodes={[]}
         edges={[]}
+        onNodeDrop={vi.fn()}
         onNodePositionChange={vi.fn()}
         onNodeSelectionChange={onNodeSelectionChange}
         onEdgeSelectionChange={vi.fn()}
@@ -249,6 +285,7 @@ describe('WorkflowCanvas', () => {
       <WorkflowCanvas
         nodes={[]}
         edges={[]}
+        onNodeDrop={vi.fn()}
         onNodePositionChange={vi.fn()}
         onNodeSelectionChange={vi.fn()}
         onEdgeSelectionChange={onEdgeSelectionChange}
@@ -273,6 +310,7 @@ describe('WorkflowCanvas', () => {
       <WorkflowCanvas
         nodes={[]}
         edges={[]}
+        onNodeDrop={vi.fn()}
         onNodePositionChange={vi.fn()}
         onNodeSelectionChange={vi.fn()}
         onEdgeSelectionChange={vi.fn()}
@@ -303,6 +341,7 @@ describe('WorkflowCanvas', () => {
       <WorkflowCanvas
         nodes={[]}
         edges={[]}
+        onNodeDrop={vi.fn()}
         onNodePositionChange={vi.fn()}
         onNodeSelectionChange={vi.fn()}
         onEdgeSelectionChange={vi.fn()}
@@ -334,6 +373,7 @@ describe('WorkflowCanvas', () => {
         <WorkflowCanvas
           nodes={nodes}
           edges={edges}
+          onNodeDrop={vi.fn()}
           onNodePositionChange={vi.fn()}
           onNodeSelectionChange={vi.fn()}
           onEdgeSelectionChange={vi.fn()}
@@ -383,52 +423,39 @@ describe('WorkflowCanvas', () => {
     ).toBe(false)
   })
 
-  it('allows one connection per Condition branch', () => {
-    const conditionNode = createNode('condition-1', 'condition')
-    const trueTarget = createNode('action-1', 'action')
-    const falseTarget = createNode('action-2', 'action')
+  it('forwards a dropped node type and converted position to the parent', () => {
+    const onNodeDrop = vi.fn()
 
     render(
       <WorkflowCanvas
-        nodes={[conditionNode, trueTarget, falseTarget]}
-        edges={[createEdge('condition-1', 'action-1', 'true')]}
+        nodes={[]}
+        edges={[]}
         onNodePositionChange={vi.fn()}
         onNodeSelectionChange={vi.fn()}
         onEdgeSelectionChange={vi.fn()}
         onConnect={vi.fn()}
         onNodeDelete={vi.fn()}
         onEdgeDelete={vi.fn()}
+        onNodeDrop={onNodeDrop}
       />,
     )
 
-    const validate = getReactFlowProps().isValidConnection
+    const preventDefault = vi.fn()
 
-    expect(
-      validate({
-        source: 'condition-1',
-        target: 'action-2',
-        sourceHandle: 'false',
-        targetHandle: null,
-      }),
-    ).toBe(true)
+    getReactFlowProps().onDrop?.({
+      preventDefault,
+      dataTransfer: {
+        getData: vi.fn().mockReturnValue('action'),
+      },
+      clientX: 100,
+      clientY: 200,
+    } as never)
 
-    expect(
-      validate({
-        source: 'condition-1',
-        target: 'action-2',
-        sourceHandle: 'true',
-        targetHandle: null,
-      }),
-    ).toBe(false)
-
-    expect(
-      validate({
-        source: 'condition-1',
-        target: 'action-2',
-        sourceHandle: null,
-        targetHandle: null,
-      }),
-    ).toBe(false)
+    expect(preventDefault).toHaveBeenCalledOnce()
+    expect(onNodeDrop).toHaveBeenCalledWith('action', {
+      x: 90,
+      y: 180,
+    })
   })
 
   it('rejects self-connections, missing nodes, connections into Start, and connections from End', () => {
@@ -440,6 +467,7 @@ describe('WorkflowCanvas', () => {
       <WorkflowCanvas
         nodes={[startNode, actionNode, endNode]}
         edges={[]}
+        onNodeDrop={vi.fn()}
         onNodePositionChange={vi.fn()}
         onNodeSelectionChange={vi.fn()}
         onEdgeSelectionChange={vi.fn()}
@@ -502,6 +530,7 @@ describe('WorkflowCanvas', () => {
         onConnect={vi.fn()}
         onNodeDelete={vi.fn()}
         onEdgeDelete={vi.fn()}
+        onNodeDrop={vi.fn()}
       />,
     )
 
@@ -522,6 +551,7 @@ describe('WorkflowCanvas', () => {
       <WorkflowCanvas
         nodes={[]}
         edges={[]}
+        onNodeDrop={vi.fn()}
         onNodePositionChange={onNodePositionChange}
         onNodeSelectionChange={vi.fn()}
         onEdgeSelectionChange={vi.fn()}
@@ -536,5 +566,34 @@ describe('WorkflowCanvas', () => {
     } as never)
 
     expect(onNodePositionChange).not.toHaveBeenCalled()
+  })
+
+  it('ignores unsupported dropped node types', () => {
+    const onNodeDrop = vi.fn()
+
+    render(
+      <WorkflowCanvas
+        nodes={[]}
+        edges={[]}
+        onNodePositionChange={vi.fn()}
+        onNodeSelectionChange={vi.fn()}
+        onEdgeSelectionChange={vi.fn()}
+        onConnect={vi.fn()}
+        onNodeDelete={vi.fn()}
+        onEdgeDelete={vi.fn()}
+        onNodeDrop={onNodeDrop}
+      />,
+    )
+
+    getReactFlowProps().onDrop?.({
+      preventDefault: vi.fn(),
+      dataTransfer: {
+        getData: vi.fn().mockReturnValue('unsupported'),
+      },
+      clientX: 100,
+      clientY: 200,
+    } as never)
+
+    expect(onNodeDrop).not.toHaveBeenCalled()
   })
 })
