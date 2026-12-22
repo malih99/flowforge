@@ -220,6 +220,57 @@ describe('WorkflowEditor', () => {
     })
   })
 
+  it('adds and selects a node when it is dropped onto the canvas', () => {
+    const newNodeId = '550e8400-e29b-41d4-a716-446655440003'
+
+    vi.spyOn(crypto, 'randomUUID').mockReturnValue(newNodeId)
+
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const initialProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      initialProps?.onNodeDrop('action', { x: 700, y: 350 })
+    })
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.nodes).toHaveLength(4)
+
+    expect(updatedProps?.nodes.find((node) => node.id === newNodeId)).toMatchObject({
+      id: newNodeId,
+      type: 'action',
+      position: { x: 700, y: 350 },
+      selected: true,
+      data: {
+        node: {
+          id: newNodeId,
+          type: 'action',
+          label: 'New Action',
+          position: { x: 700, y: 350 },
+        },
+      },
+    })
+  })
+
+  it('does not add another Start node when a Start node is dropped', () => {
+    const randomUUID = vi.spyOn(crypto, 'randomUUID')
+
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const initialProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      initialProps?.onNodeDrop('start', { x: 700, y: 350 })
+    })
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.nodes).toHaveLength(3)
+    expect(updatedProps?.nodes.filter((node) => node.type === 'start')).toHaveLength(1)
+    expect(randomUUID).not.toHaveBeenCalled()
+  })
+
   it('renders the workflow canvas', () => {
     render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
 

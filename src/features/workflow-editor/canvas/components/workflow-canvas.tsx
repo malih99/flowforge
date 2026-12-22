@@ -1,7 +1,9 @@
-import { ReactFlow } from '@xyflow/react'
+import { ReactFlow, ReactFlowProvider, useReactFlow } from '@xyflow/react'
 import type { Connection, OnEdgesChange, OnNodesChange, XYPosition } from '@xyflow/react'
 
 import './workflow-canvas.css'
+
+import type { WorkflowNodeType } from '../../factories/create-workflow-node'
 
 import type { WorkflowCanvasEdge, WorkflowCanvasNode } from '../types'
 
@@ -10,11 +12,24 @@ import { ConditionNodeView } from '../nodes/condition-node'
 import { EndNodeView } from '../nodes/end-node'
 import { StartNodeView } from '../nodes/start-node'
 
+const NODE_DRAG_TYPE = 'application/flowforge-node-type'
+
 const nodeTypes = {
   start: StartNodeView,
   action: ActionNodeView,
   condition: ConditionNodeView,
   end: EndNodeView,
+}
+
+const workflowNodeTypes: WorkflowNodeType[] = ['start', 'action', 'condition', 'end']
+
+function isWorkflowNodeType(value: string): value is WorkflowNodeType {
+  return workflowNodeTypes.includes(value as WorkflowNodeType)
+}
+
+function handleDragOver(event: React.DragEvent<HTMLDivElement>) {
+  event.preventDefault()
+  event.dataTransfer.dropEffect = 'copy'
 }
 
 function isValidWorkflowConnection(
@@ -63,9 +78,10 @@ type WorkflowCanvasProps = {
   onConnect: (connection: Connection) => void
   onNodeDelete: (nodeId: string) => void
   onEdgeDelete: (edgeId: string) => void
+  onNodeDrop: (type: WorkflowNodeType, position: XYPosition) => void
 }
 
-export function WorkflowCanvas({
+function WorkflowCanvasContent({
   nodes,
   edges,
   onNodePositionChange,
@@ -74,7 +90,10 @@ export function WorkflowCanvas({
   onConnect,
   onNodeDelete,
   onEdgeDelete,
+  onNodeDrop,
 }: WorkflowCanvasProps) {
+  const { screenToFlowPosition } = useReactFlow()
+
   const handleNodesChange: OnNodesChange<WorkflowCanvasNode> = (changes) => {
     changes.getByType('position').forEach((change) => {
       if (change.position) {
@@ -101,6 +120,23 @@ export function WorkflowCanvas({
     })
   }
 
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault()
+
+    const type = event.dataTransfer.getData(NODE_DRAG_TYPE)
+
+    if (!isWorkflowNodeType(type)) {
+      return
+    }
+
+    const position = screenToFlowPosition({
+      x: event.clientX,
+      y: event.clientY,
+    })
+
+    onNodeDrop(type, position)
+  }
+
   return (
     <div className="workflow-canvas">
       <ReactFlow
@@ -110,9 +146,19 @@ export function WorkflowCanvas({
         onNodesChange={handleNodesChange}
         onEdgesChange={handleEdgesChange}
         onConnect={onConnect}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
         isValidConnection={(connection) => isValidWorkflowConnection(connection, nodes, edges)}
         fitView
       />
     </div>
+  )
+}
+
+export function WorkflowCanvas(props: WorkflowCanvasProps) {
+  return (
+    <ReactFlowProvider>
+      <WorkflowCanvasContent {...props} />
+    </ReactFlowProvider>
   )
 }
