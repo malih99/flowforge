@@ -18,11 +18,11 @@ Rather than focusing only on building workflows, FlowForge is designed around th
 
 FlowForge is under active development.
 
-The core workflow domain, validation engine, local execution engine, graph operations, and visual editor foundation have been implemented.
+The project has completed Phase 6 — State Management and Custom Nodes.
 
-The project has completed Phase 5 — React Flow Integration and Editor Foundation.
+The core workflow domain, validation engine, local execution engine, graph operations, React Flow integration, editor state management, custom node renderers, and node creation interactions are implemented.
 
-The next development phase focuses on editor state management and custom node capabilities.
+The next development phase focuses on node inspection and configuration through an interactive inspector.
 
 ## Current Features
 
@@ -61,6 +61,12 @@ The next development phase focuses on editor state management and custom node ca
 - **Node Positioning:** Move nodes interactively within the canvas.
 - **Selection Management:** Select nodes and edges within the editor.
 - **Graph Deletion:** Remove nodes and edges through integrated domain operations.
+- **Editor State Management:** Manage workflow, editor selection, and simulation state through Zustand stores.
+- **Node Factory:** Create Start, Action, Condition, and End nodes with appropriate default configurations.
+- **Node Palette:** Add workflow nodes through palette interactions.
+- **Click-to-Add:** Create and select nodes by clicking their palette buttons.
+- **Drag-and-Drop:** Create nodes by dragging them from the palette onto the canvas.
+- **Duplicate Start Prevention:** Prevent adding another Start node when one already exists.
 
 ### Development and Quality
 
@@ -68,13 +74,10 @@ The next development phase focuses on editor state management and custom node ca
 - **Adapter Round-Trip Testing:** Verify data consistency when converting between domain and canvas representations.
 - **Automated Quality Checks:** Run formatting, linting, type checking, tests, and production builds through the project quality pipeline.
 
-> The workflow validation and execution engines currently operate at the domain level. The visual editor foundation is implemented, while interactive configuration and execution debugging interfaces remain under development.
+The visual editor foundation, state management, and node creation interactions are implemented. Interactive node configuration, visual validation feedback, and execution debugging interfaces remain under development.
 
 ## Planned Features
 
-- **Editor State Management:** Centralize workflow and editor state using Zustand.
-- **Node Palette:** Add new workflow nodes through the visual editor.
-- **Custom Node Enhancements:** Extend node presentation and editor interactions.
 - **Node Configuration UI:** Configure actions, conditions, and workflow inputs through an inspector.
 - **Visual Validation Feedback:** Display workflow validation issues within the editor.
 - **Execution Controls:** Run workflows directly from the visual editor.
@@ -85,9 +88,9 @@ The next development phase focuses on editor state management and custom node ca
 
 FlowForge separates core workflow logic from visual editor implementation.
 
-- **Domain Layer:** Contains workflow models, validation rules, execution logic, and graph operations.
+- **Presentation Layer:** Provides the workflow editor, interactive canvas, custom node renderers, node palette, and editor interactions.
+- **State Management Layer:** Uses Zustand to manage workflow data, editor selection, and simulation state.
 - **Adapter Layer:** Translates between domain models and React Flow representations.
-- **Presentation Layer:** Provides the workflow editor, interactive canvas, and custom node renderers.
 
 The workflow domain remains the source of truth for workflow structure and behavior.
 
