@@ -1,6 +1,6 @@
 .workflow-editor {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-columns: 200px minmax(0, 1fr) 280px;
   gap: 16px;
   width: 100%;
   min-height: 520px;
@@ -15,7 +15,7 @@
 @media (max-width: 768px) {
   .workflow-editor {
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(400px, 1fr);
+    grid-template-rows: auto minmax(400px, 1fr) auto;
   }
 
   .node-palette {

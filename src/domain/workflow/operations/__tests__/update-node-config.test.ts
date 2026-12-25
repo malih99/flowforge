@@ -32,6 +32,22 @@ function createConditionNode(id: string): WorkflowNode {
   }
 }
 
+function createStartNode(id: string): WorkflowNode {
+  return {
+    id,
+    type: 'start',
+    label: 'Start',
+    position: { x: 0, y: 0 },
+    config: {
+      initialValues: {
+        count: 1,
+        name: 'FlowForge',
+        enabled: true,
+      },
+    },
+  }
+}
+
 function createWorkflow(nodes: WorkflowNode[] = [createActionNode('node-1')]): Workflow {
   return {
     id: 'workflow-1',
@@ -165,6 +181,41 @@ it('does not update a node when the config type does not match', () => {
     operator: 'equal',
     leftOperand: { kind: 'variable', variableName: 'count' },
     rightOperand: { kind: 'literal', value: 10 },
+  })
+
+  expect(result).toBe(workflow)
+})
+
+it('updates the initial values of a start node', () => {
+  const workflow = createWorkflow([createStartNode('start-1')])
+
+  const newConfig = {
+    initialValues: {
+      count: 10,
+      name: 'Updated FlowForge',
+      enabled: false,
+    },
+  }
+
+  const result = updateNodeConfig(workflow, 'start-1', newConfig)
+  const updatedNode = result.nodes[0]
+
+  expect(updatedNode?.type).toBe('start')
+
+  if (updatedNode?.type !== 'start') {
+    throw new Error('Expected a start node')
+  }
+
+  expect(updatedNode.config).toEqual(newConfig)
+})
+
+it('does not update a start node with an incompatible config', () => {
+  const workflow = createWorkflow([createStartNode('start-1')])
+
+  const result = updateNodeConfig(workflow, 'start-1', {
+    operation: 'set-variable',
+    variableName: 'count',
+    value: 10,
   })
 
   expect(result).toBe(workflow)
