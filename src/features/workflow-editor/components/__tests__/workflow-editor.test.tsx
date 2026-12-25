@@ -50,6 +50,30 @@ const initialWorkflow: Workflow = {
   updatedAt: '2026-12-10T10:00:00.000Z',
 }
 
+const workflowWithCondition: Workflow = {
+  ...initialWorkflow,
+  nodes: [
+    ...initialWorkflow.nodes,
+    {
+      id: 'condition-1',
+      type: 'condition',
+      label: 'Condition',
+      position: { x: 350, y: 250 },
+      config: {
+        operator: 'equal',
+        leftOperand: {
+          kind: 'literal',
+          value: 10,
+        },
+        rightOperand: {
+          kind: 'variable',
+          variableName: 'counter',
+        },
+      },
+    },
+  ],
+}
+
 describe('WorkflowEditor', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
@@ -269,6 +293,114 @@ describe('WorkflowEditor', () => {
     expect(updatedProps?.nodes).toHaveLength(3)
     expect(updatedProps?.nodes.filter((node) => node.type === 'start')).toHaveLength(1)
     expect(randomUUID).not.toHaveBeenCalled()
+  })
+
+  it('renders an empty state when no node is selected', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    expect(screen.getByRole('heading', { name: 'Inspector' })).toBeInTheDocument()
+    expect(screen.getByText('Select a node to inspect its configuration.')).toBeInTheDocument()
+  })
+
+  it('displays the selected node information in the inspector', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const canvasProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      canvasProps?.onNodeSelectionChange('action-1', true)
+    })
+
+    expect(screen.getByRole('heading', { name: 'Action' })).toBeInTheDocument()
+    expect(screen.getByText('action')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Action Configuration' })).toBeInTheDocument()
+
+    expect(screen.getByRole('combobox', { name: 'Operation' })).toHaveValue('set-variable')
+
+    expect(screen.getByDisplayValue('result')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('done')).toBeInTheDocument()
+  })
+
+  it('updates action configuration through the inspector', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const canvasProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      canvasProps?.onNodeSelectionChange('action-1', true)
+    })
+
+    expect(screen.getByLabelText('Operation')).toHaveValue('set-variable')
+    expect(screen.getByDisplayValue('result')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Operation'), {
+      target: { value: 'increment-number' },
+    })
+
+    expect(screen.getByLabelText('Operation')).toHaveValue('increment-number')
+    expect(screen.getByLabelText('Amount')).toHaveValue(0)
+    expect(screen.queryByLabelText('Value')).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Amount'), {
+      target: { value: '5' },
+    })
+
+    expect(screen.getByLabelText('Amount')).toHaveValue(5)
+  })
+
+  it('displays and updates condition configuration through the inspector', () => {
+    render(<WorkflowEditor initialWorkflow={workflowWithCondition} />)
+
+    const canvasProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      canvasProps?.onNodeSelectionChange('condition-1', true)
+    })
+
+    expect(screen.getByRole('heading', { name: 'Condition Configuration' })).toBeInTheDocument()
+
+    expect(screen.getByLabelText('Operator')).toHaveValue('equal')
+
+    fireEvent.change(screen.getByLabelText('Operator'), {
+      target: { value: 'contains' },
+    })
+
+    expect(screen.getByLabelText('Operator')).toHaveValue('contains')
+  })
+
+  it('updates start node configuration through the inspector', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const initialProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      initialProps?.onNodeSelectionChange('start-1', true)
+    })
+
+    expect(screen.getByText('Initial Variables')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Variable' }))
+
+    fireEvent.change(screen.getByPlaceholderText('Variable name'), {
+      target: { value: 'counter' },
+    })
+
+    fireEvent.change(screen.getByPlaceholderText('Value'), {
+      target: { value: '10' },
+    })
+
+    act(() => {
+      vi.mocked(WorkflowCanvas).mock.lastCall?.[0].onNodeSelectionChange('action-1', true)
+    })
+
+    expect(screen.getByRole('heading', { name: 'Action Configuration' })).toBeInTheDocument()
+
+    act(() => {
+      vi.mocked(WorkflowCanvas).mock.lastCall?.[0].onNodeSelectionChange('start-1', true)
+    })
+
+    expect(screen.getByDisplayValue('counter')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('10')).toBeInTheDocument()
   })
 
   it('renders the workflow canvas', () => {

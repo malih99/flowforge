@@ -9,8 +9,11 @@ import { WorkflowCanvas } from '../canvas/components/workflow-canvas'
 import { createWorkflowNode } from '../factories/create-workflow-node'
 import type { WorkflowNodeType } from '../factories/create-workflow-node'
 import { NodePalette } from './node-palette'
+import { Inspector } from './inspector'
 import { WorkflowEditorStoreProvider } from '../store/workflow-editor-store-provider'
 import { useWorkflowEditorStore } from '../store/use-workflow-editor-store'
+
+import type { WorkflowNodeConfig } from '../store/types'
 
 import './workflow-editor.css'
 
@@ -29,7 +32,9 @@ export function WorkflowEditor({ initialWorkflow }: WorkflowEditorProps) {
 function WorkflowEditorContent() {
   const workflow = useWorkflowEditorStore((state) => state.workflow)
   const selectedNodeId = useWorkflowEditorStore((state) => state.selectedNodeId)
+  const selectedNode = workflow.nodes.find((node) => node.id === selectedNodeId) ?? null
   const selectedEdgeId = useWorkflowEditorStore((state) => state.selectedEdgeId)
+  const updateWorkflowNodeConfig = useWorkflowEditorStore((state) => state.updateWorkflowNodeConfig)
 
   const addWorkflowNode = useWorkflowEditorStore((state) => state.addWorkflowNode)
   const addConnection = useWorkflowEditorStore((state) => state.connectWorkflowNodes)
@@ -111,6 +116,10 @@ function WorkflowEditorContent() {
     selected: edge.id === selectedEdgeId,
   }))
 
+  function handleNodeConfigChange(nodeId: string, config: WorkflowNodeConfig) {
+    updateWorkflowNodeConfig(nodeId, config)
+  }
+
   return (
     <div className="workflow-editor">
       <NodePalette hasStartNode={hasStartNode} onAddNode={handleAddNode} />
@@ -138,6 +147,7 @@ function WorkflowEditorContent() {
         onNodeDelete={handleNodeDelete}
         onEdgeDelete={handleEdgeDelete}
       />
+      <Inspector selectedNode={selectedNode} onConfigChange={handleNodeConfigChange} />
     </div>
   )
 }

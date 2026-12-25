@@ -5,8 +5,10 @@ import type { ConditionConfig } from '../../../domain/workflow/models/condition-
 import type { NodePosition } from '../../../domain/workflow/models/node-position'
 import type { Workflow } from '../../../domain/workflow/models/workflow'
 import type { WorkflowEdge } from '../../../domain/workflow/models/workflow-edge'
-import type { WorkflowNode } from '../../../domain/workflow/models/workflow-node'
+import type { StartNode, WorkflowNode } from '../../../domain/workflow/models/workflow-node'
 import type { ExecutionResult } from '../../../domain/workflow/execution/types/execution-result'
+
+export type WorkflowNodeConfig = StartNode['config'] | ActionConfig | ConditionConfig
 
 export type WorkflowSlice = {
   workflow: Workflow
@@ -16,7 +18,7 @@ export type WorkflowSlice = {
   moveWorkflowNode: (nodeId: string, position: NodePosition) => void
   connectWorkflowNodes: (edge: WorkflowEdge) => void
   disconnectWorkflowNodes: (edgeId: string) => void
-  updateWorkflowNodeConfig: (nodeId: string, config: ActionConfig | ConditionConfig) => void
+  updateWorkflowNodeConfig: (nodeId: string, config: WorkflowNodeConfig) => void
 }
 
 export type EditorSlice = {

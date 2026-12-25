@@ -1,0 +1,38 @@
+.action-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.action-config-form h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.action-config-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted-text-color, #999);
+  font-size: 12px;
+}
+
+.action-config-form input,
+.action-config-form select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, #333);
+  border-radius: 4px;
+  background: var(--canvas-background, #252525);
+  color: var(--text-color, #f5f5f5);
+  font: inherit;
+  font-size: 13px;
+}
+
+.action-config-form input:focus,
+.action-config-form select:focus {
+  outline: 1px solid var(--accent-color, #6c8cff);
+  border-color: var(--accent-color, #6c8cff);
+}

@@ -2,8 +2,6 @@ import type { Workflow } from '../../../../domain/workflow/models/workflow'
 import type { WorkflowNode } from '../../../../domain/workflow/models/workflow-node'
 import type { WorkflowEdge } from '../../../../domain/workflow/models/workflow-edge'
 import type { NodePosition } from '../../../../domain/workflow/models/node-position'
-import type { ActionConfig } from '../../../../domain/workflow/models/action-config'
-import type { ConditionConfig } from '../../../../domain/workflow/models/condition-config'
 
 import { addNode } from '../../../../domain/workflow/operations/add-node'
 import { removeNode } from '../../../../domain/workflow/operations/remove-node'
@@ -12,7 +10,7 @@ import { connect } from '../../../../domain/workflow/operations/connect'
 import { disconnect } from '../../../../domain/workflow/operations/disconnect'
 import { updateNodeConfig } from '../../../../domain/workflow/operations/update-node-config'
 
-import type { WorkflowEditorSlice, WorkflowSlice } from '../types'
+import type { WorkflowEditorSlice, WorkflowNodeConfig, WorkflowSlice } from '../types'
 
 export const createWorkflowSlice =
   (initialWorkflow: Workflow): WorkflowEditorSlice<WorkflowSlice> =>
@@ -94,7 +92,7 @@ export const createWorkflowSlice =
       })
     },
 
-    updateWorkflowNodeConfig: (nodeId: string, config: ActionConfig | ConditionConfig) => {
+    updateWorkflowNodeConfig: (nodeId: string, config: WorkflowNodeConfig) => {
       set((state) => {
         const updated = updateNodeConfig(state.workflow, nodeId, config)
 

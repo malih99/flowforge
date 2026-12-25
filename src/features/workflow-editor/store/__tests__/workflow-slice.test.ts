@@ -120,6 +120,29 @@ describe('workflowSlice', () => {
     })
   })
 
+  it('updates a start node initial values', () => {
+    store.getState().updateWorkflowNodeConfig('start-1', {
+      initialValues: {
+        counter: 10,
+        name: 'FlowForge',
+        enabled: true,
+      },
+    })
+
+    const updatedNode = store.getState().workflow.nodes.find((node) => node.id === 'start-1')
+
+    expect(updatedNode).toMatchObject({
+      type: 'start',
+      config: {
+        initialValues: {
+          counter: 10,
+          name: 'FlowForge',
+          enabled: true,
+        },
+      },
+    })
+  })
+
   it('does not update the workflow when applying an action config to a non-action node', () => {
     const previousWorkflow = store.getState().workflow
 

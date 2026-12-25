@@ -1,0 +1,62 @@
+.condition-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.condition-config-form h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.condition-config-form label,
+.condition-operand-field label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted-text-color, #999);
+  font-size: 12px;
+}
+
+.condition-config-form select,
+.condition-config-form input,
+.condition-operand-field select,
+.condition-operand-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, #333);
+  border-radius: 4px;
+  background: var(--canvas-background, #252525);
+  color: var(--text-color, #f5f5f5);
+  font: inherit;
+  font-size: 13px;
+}
+
+.condition-config-form input:focus,
+.condition-config-form select:focus,
+.condition-operand-field input:focus,
+.condition-operand-field select:focus {
+  outline: 1px solid var(--accent-color, #6c8cff);
+  border-color: var(--accent-color, #6c8cff);
+}
+
+.condition-operand-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border-color, #333);
+  border-radius: 6px;
+  background: var(--panel-background, #1e1e1e);
+}
+
+.condition-operand-field legend {
+  padding: 0 4px;
+  color: var(--text-color, #f5f5f5);
+  font-size: 12px;
+  font-weight: 600;
+}
