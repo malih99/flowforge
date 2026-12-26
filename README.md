@@ -18,11 +18,11 @@ Rather than focusing only on building workflows, FlowForge is designed around th
 
 FlowForge is under active development.
 
-The project has completed Phase 6 — State Management and Custom Nodes.
+The project has completed **Phase 7 — Inspector and Configuration UX**.
 
-The core workflow domain, validation engine, local execution engine, graph operations, React Flow integration, editor state management, custom node renderers, and node creation interactions are implemented.
+The core workflow domain, validation engine, local execution engine, graph operations, React Flow integration, editor state management, custom node renderers, node creation interactions, and interactive node configuration forms are implemented.
 
-The next development phase focuses on node inspection and configuration through an interactive inspector.
+The next development phase focuses on **Visual Validation Feedback**, allowing users to inspect workflow validation issues directly within the editor.
 
 ## Current Features
 
@@ -68,19 +68,25 @@ The next development phase focuses on node inspection and configuration through 
 - **Drag-and-Drop:** Create nodes by dragging them from the palette onto the canvas.
 - **Duplicate Start Prevention:** Prevent adding another Start node when one already exists.
 
+### Node Inspector and Configuration
+
+- **Context-Aware Inspector:** Display configuration options based on the selected node type.
+- **Start Configuration:** Configure workflow initial values through the inspector.
+- **Action Configuration:** Configure Set Variable, Increment Number, and Append Text operations.
+- **Condition Configuration:** Configure comparison operators and left/right operands.
+- **Operand Types:** Support literal and variable-based operands for conditions.
+- **Configuration Updates:** Apply node configuration changes through domain operations and editor state management.
+
 ### Development and Quality
 
 - **Automated Testing:** Cover domain logic, validation, execution, graph operations, adapters, and editor interactions.
 - **Adapter Round-Trip Testing:** Verify data consistency when converting between domain and canvas representations.
 - **Automated Quality Checks:** Run formatting, linting, type checking, tests, and production builds through the project quality pipeline.
 
-The visual editor foundation, state management, and node creation interactions are implemented. Interactive node configuration, visual validation feedback, and execution debugging interfaces remain under development.
-
 ## Planned Features
 
-- **Node Configuration UI:** Configure actions, conditions, and workflow inputs through an inspector.
-- **Visual Validation Feedback:** Display workflow validation issues within the editor.
-- **Execution Controls:** Run workflows directly from the visual editor.
+- **Visual Validation Feedback:** Display workflow validation issues within the editor and connect issues to their related nodes or edges.
+- **Execution Controls:** Run, reset, and step through workflows directly from the visual editor.
 - **Execution Debugging UI:** Inspect execution results, node statuses, logs, and variable values visually.
 - **Local Persistence:** Save and restore workflows using browser storage.
 
@@ -88,7 +94,8 @@ The visual editor foundation, state management, and node creation interactions a
 
 FlowForge separates core workflow logic from visual editor implementation.
 
-- **Presentation Layer:** Provides the workflow editor, interactive canvas, custom node renderers, node palette, and editor interactions.
+- **Domain Layer:** Defines workflow models, validation rules, execution semantics, and graph operations independently of the UI.
+- **Presentation Layer:** Provides the workflow editor, interactive canvas, custom node renderers, node palette, inspector, and editor interactions.
 - **State Management Layer:** Uses Zustand to manage workflow data, editor selection, and simulation state.
 - **Adapter Layer:** Translates between domain models and React Flow representations.
 
@@ -118,6 +125,7 @@ The core workflow logic is designed to remain independent of React and React Flo
 | React                 | 18.3    | UI                            |
 | TypeScript            | 6.0     | Type safety                   |
 | React Flow            | 13.1    | Visual workflow canvas        |
+| Zustand               | 5.1     | State management              |
 | Vite                  | 8.4     | Development and build tooling |
 | Vitest                | 5.1     | Automated testing             |
 | React Testing Library | 16.3    | Component testing             |
