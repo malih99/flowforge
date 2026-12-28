@@ -311,7 +311,7 @@ describe('WorkflowEditor', () => {
       canvasProps?.onNodeSelectionChange('action-1', true)
     })
 
-    expect(screen.getByRole('heading', { name: 'Action' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Node name' })).toHaveValue('Action')
     expect(screen.getByText('action')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Action Configuration' })).toBeInTheDocument()
 
@@ -319,6 +319,29 @@ describe('WorkflowEditor', () => {
 
     expect(screen.getByDisplayValue('result')).toBeInTheDocument()
     expect(screen.getByDisplayValue('done')).toBeInTheDocument()
+  })
+
+  it('updates the selected node label through the inspector and canvas', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const canvasProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    act(() => {
+      canvasProps?.onNodeSelectionChange('action-1', true)
+    })
+
+    const nodeNameInput = screen.getByRole('textbox', { name: 'Node name' })
+
+    fireEvent.change(nodeNameInput, {
+      target: { value: 'Process Order' },
+    })
+
+    expect(nodeNameInput).toHaveValue('Process Order')
+
+    const updatedCanvasProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+    const updatedNode = updatedCanvasProps?.nodes.find((node) => node.id === 'action-1')
+
+    expect(updatedNode?.data.node.label).toBe('Process Order')
   })
 
   it('updates action configuration through the inspector', () => {

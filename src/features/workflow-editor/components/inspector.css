@@ -37,10 +37,33 @@
   text-transform: uppercase;
 }
 
-.inspector__node-label {
-  margin: 0;
-  font-size: 15px;
+.inspector__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inspector__field-label {
+  color: var(--muted-text-color, #999);
+  font-size: 12px;
   font-weight: 500;
+}
+
+.inspector__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, #333);
+  border-radius: 6px;
+  background: var(--panel-background, #1e1e1e);
+  color: var(--text-color, #f5f5f5);
+  font: inherit;
+  font-size: 13px;
+}
+
+.inspector__input:focus {
+  outline: 2px solid var(--accent-color, #646cff);
+  outline-offset: 1px;
 }
 
 .inspector__content {

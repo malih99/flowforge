@@ -9,6 +9,7 @@ import { moveNode } from '../../../../domain/workflow/operations/move-node'
 import { connect } from '../../../../domain/workflow/operations/connect'
 import { disconnect } from '../../../../domain/workflow/operations/disconnect'
 import { updateNodeConfig } from '../../../../domain/workflow/operations/update-node-config'
+import { updateNodeLabel } from '../../../../domain/workflow/operations/update-node-label'
 
 import type { WorkflowEditorSlice, WorkflowNodeConfig, WorkflowSlice } from '../types'
 
@@ -95,6 +96,20 @@ export const createWorkflowSlice =
     updateWorkflowNodeConfig: (nodeId: string, config: WorkflowNodeConfig) => {
       set((state) => {
         const updated = updateNodeConfig(state.workflow, nodeId, config)
+
+        if (updated === state.workflow) return state
+
+        return {
+          workflow: {
+            ...updated,
+            updatedAt: new Date().toISOString(),
+          },
+        }
+      })
+    },
+    updateWorkflowNodeLabel: (nodeId: string, label: string) => {
+      set((state) => {
+        const updated = updateNodeLabel(state.workflow, nodeId, label)
 
         if (updated === state.workflow) return state
 
