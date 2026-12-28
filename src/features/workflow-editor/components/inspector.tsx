@@ -8,9 +8,10 @@ import { ConditionConfigForm } from './forms/condition-config-form'
 type InspectorProps = {
   selectedNode: WorkflowNode | null
   onConfigChange: (nodeId: string, config: WorkflowNodeConfig) => void
+  onLabelChange: (nodeId: string, label: string) => void
 }
 
-export function Inspector({ selectedNode, onConfigChange }: InspectorProps) {
+export function Inspector({ selectedNode, onConfigChange, onLabelChange }: InspectorProps) {
   if (!selectedNode) {
     return (
       <aside className="inspector">
@@ -26,7 +27,16 @@ export function Inspector({ selectedNode, onConfigChange }: InspectorProps) {
 
       <div className="inspector__node-info">
         <span className="inspector__node-type">{selectedNode.type}</span>
-        <h3 className="inspector__node-label">{selectedNode.label}</h3>
+        <label className="inspector__field">
+          <span className="inspector__field-label">Node Name</span>
+          <input
+            className="inspector__input"
+            type="text"
+            value={selectedNode.label}
+            onChange={(event) => onLabelChange(selectedNode.id, event.target.value)}
+            aria-label="Node name"
+          />
+        </label>
       </div>
 
       <div className="inspector__content">

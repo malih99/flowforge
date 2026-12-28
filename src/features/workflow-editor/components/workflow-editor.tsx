@@ -35,6 +35,7 @@ function WorkflowEditorContent() {
   const selectedNode = workflow.nodes.find((node) => node.id === selectedNodeId) ?? null
   const selectedEdgeId = useWorkflowEditorStore((state) => state.selectedEdgeId)
   const updateWorkflowNodeConfig = useWorkflowEditorStore((state) => state.updateWorkflowNodeConfig)
+  const updateWorkflowNodeLabel = useWorkflowEditorStore((state) => state.updateWorkflowNodeLabel)
 
   const addWorkflowNode = useWorkflowEditorStore((state) => state.addWorkflowNode)
   const addConnection = useWorkflowEditorStore((state) => state.connectWorkflowNodes)
@@ -120,6 +121,10 @@ function WorkflowEditorContent() {
     updateWorkflowNodeConfig(nodeId, config)
   }
 
+  function handleNodeLabelChange(nodeId: string, label: string) {
+    updateWorkflowNodeLabel(nodeId, label)
+  }
+
   return (
     <div className="workflow-editor">
       <NodePalette hasStartNode={hasStartNode} onAddNode={handleAddNode} />
@@ -147,7 +152,11 @@ function WorkflowEditorContent() {
         onNodeDelete={handleNodeDelete}
         onEdgeDelete={handleEdgeDelete}
       />
-      <Inspector selectedNode={selectedNode} onConfigChange={handleNodeConfigChange} />
+      <Inspector
+        selectedNode={selectedNode}
+        onConfigChange={handleNodeConfigChange}
+        onLabelChange={handleNodeLabelChange}
+      />
     </div>
   )
 }

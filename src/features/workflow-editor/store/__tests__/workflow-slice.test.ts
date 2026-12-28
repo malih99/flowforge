@@ -36,6 +36,30 @@ describe('workflowSlice', () => {
     expect(store.getState().workflow).toEqual(initialWorkflow)
   })
 
+  it('updates the label of the specified node', () => {
+    store.getState().updateWorkflowNodeLabel('start-1', 'Initialize Workflow')
+
+    const updatedNode = store.getState().workflow.nodes.find((node) => node.id === 'start-1')
+
+    expect(updatedNode?.label).toBe('Initialize Workflow')
+  })
+
+  it('updates the workflow timestamp when renaming a node', () => {
+    const previousUpdatedAt = store.getState().workflow.updatedAt
+
+    store.getState().updateWorkflowNodeLabel('start-1', 'Initialize Workflow')
+
+    expect(store.getState().workflow.updatedAt).not.toBe(previousUpdatedAt)
+  })
+
+  it('does not update the workflow when renaming a missing node', () => {
+    const previousWorkflow = store.getState().workflow
+
+    store.getState().updateWorkflowNodeLabel('missing-node', 'New Label')
+
+    expect(store.getState().workflow).toBe(previousWorkflow)
+  })
+
   it('updates a condition node configuration', () => {
     const conditionNode = {
       id: 'condition-1',

@@ -14,6 +14,7 @@ function createTestStore() {
     connectWorkflowNodes: () => {},
     disconnectWorkflowNodes: () => {},
     updateWorkflowNodeConfig: () => {},
+    updateWorkflowNodeLabel: () => {},
 
     ...createEditorSlice(...args),
 

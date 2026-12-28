@@ -19,6 +19,7 @@ export type WorkflowSlice = {
   connectWorkflowNodes: (edge: WorkflowEdge) => void
   disconnectWorkflowNodes: (edgeId: string) => void
   updateWorkflowNodeConfig: (nodeId: string, config: WorkflowNodeConfig) => void
+  updateWorkflowNodeLabel: (nodeId: string, label: string) => void
 }
 
 export type EditorSlice = {

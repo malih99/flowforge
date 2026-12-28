@@ -19,6 +19,7 @@ const createTestStore = () =>
     connectWorkflowNodes: () => {},
     disconnectWorkflowNodes: () => {},
     updateWorkflowNodeConfig: () => {},
+    updateWorkflowNodeLabel: () => {},
 
     selectedNodeId: null,
     selectedEdgeId: null,
