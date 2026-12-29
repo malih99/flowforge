@@ -6,6 +6,16 @@ FlowForge is an open-source, developer-focused visual workflow engineering platf
 
 It brings workflow development and software engineering practices together, with an emphasis on predictable execution, structural validation, and maintainable domain logic.
 
+## Workflow Editor
+
+<p align="center">
+  <img
+    src="docs/assets/flowforge-workflow-editor.png"
+    alt="FlowForge Workflow Editor"
+    width="100%"
+  />
+</p>
+
 ## Why FlowForge?
 
 As workflows grow more complex, understanding their structure, validating their configuration, and reasoning about their execution becomes increasingly difficult.
