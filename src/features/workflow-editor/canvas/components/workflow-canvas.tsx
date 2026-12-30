@@ -1,4 +1,5 @@
 import { ReactFlow, ReactFlowProvider, useReactFlow } from '@xyflow/react'
+import { useEffect } from 'react'
 import type { Connection, OnEdgesChange, OnNodesChange, XYPosition } from '@xyflow/react'
 
 import './workflow-canvas.css'
@@ -22,6 +23,8 @@ const nodeTypes = {
 }
 
 const workflowNodeTypes: WorkflowNodeType[] = ['start', 'action', 'condition', 'end']
+
+export type WorkflowCanvasFocusTarget = { type: 'node'; id: string } | { type: 'edge'; id: string }
 
 function isWorkflowNodeType(value: string): value is WorkflowNodeType {
   return workflowNodeTypes.includes(value as WorkflowNodeType)
@@ -79,11 +82,13 @@ type WorkflowCanvasProps = {
   onNodeDelete: (nodeId: string) => void
   onEdgeDelete: (edgeId: string) => void
   onNodeDrop: (type: WorkflowNodeType, position: XYPosition) => void
+  focusTarget?: WorkflowCanvasFocusTarget | null
 }
 
 function WorkflowCanvasContent({
   nodes,
   edges,
+  focusTarget,
   onNodePositionChange,
   onNodeSelectionChange,
   onEdgeSelectionChange,
@@ -92,7 +97,33 @@ function WorkflowCanvasContent({
   onEdgeDelete,
   onNodeDrop,
 }: WorkflowCanvasProps) {
-  const { screenToFlowPosition } = useReactFlow()
+  const { screenToFlowPosition, fitView } = useReactFlow()
+
+  useEffect(() => {
+    if (!focusTarget) return
+
+    if (focusTarget.type === 'node') {
+      void fitView({
+        nodes: [{ id: focusTarget.id }],
+        padding: 0.5,
+        duration: 300,
+        maxZoom: 1.5,
+      })
+
+      return
+    }
+
+    const edge = edges.find((item) => item.id === focusTarget.id)
+
+    if (!edge) return
+
+    void fitView({
+      nodes: [{ id: edge.source }, { id: edge.target }],
+      padding: 0.5,
+      duration: 300,
+      maxZoom: 1.5,
+    })
+  }, [edges, fitView, focusTarget])
 
   const handleNodesChange: OnNodesChange<WorkflowCanvasNode> = (changes) => {
     changes.getByType('position').forEach((change) => {

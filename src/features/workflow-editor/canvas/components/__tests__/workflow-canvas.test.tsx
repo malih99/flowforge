@@ -7,17 +7,23 @@ import type { WorkflowCanvasEdge, WorkflowCanvasNode } from '../../types'
 
 import { WorkflowCanvas } from '../workflow-canvas'
 
+const { fitView } = vi.hoisted(() => ({
+  fitView: vi.fn(),
+}))
+
 vi.mock('@xyflow/react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@xyflow/react')>()
 
   return {
     ...actual,
     ReactFlow: vi.fn(() => <div data-testid="react-flow" />),
+    ReactFlowProvider: ({ children }: { children: React.ReactNode }) => children,
     useReactFlow: () => ({
       screenToFlowPosition: vi.fn(({ x, y }: { x: number; y: number }) => ({
         x: x - 10,
         y: y - 20,
       })),
+      fitView,
     }),
   }
 })
@@ -54,6 +60,7 @@ function createNode(
           position,
           config: { initialValues: {} },
         },
+        validationErrors: [],
       },
     }
   }
@@ -75,6 +82,7 @@ function createNode(
             amount: 1,
           },
         },
+        validationErrors: [],
       },
     }
   }
@@ -96,6 +104,7 @@ function createNode(
             rightOperand: { kind: 'literal', value: 1 },
           },
         },
+        validationErrors: [],
       },
     }
   }
@@ -111,6 +120,7 @@ function createNode(
         label: 'End',
         position,
       },
+      validationErrors: [],
     },
   }
 }
@@ -143,6 +153,30 @@ function getReactFlowProps(): ReactFlowProps {
 describe('WorkflowCanvas', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+  })
+
+  it('focuses the requested node', () => {
+    render(
+      <WorkflowCanvas
+        nodes={[createNode('action-1', 'action')]}
+        edges={[]}
+        focusTarget={{ type: 'node', id: 'action-1' }}
+        onNodeDrop={vi.fn()}
+        onNodePositionChange={vi.fn()}
+        onNodeSelectionChange={vi.fn()}
+        onEdgeSelectionChange={vi.fn()}
+        onConnect={vi.fn()}
+        onNodeDelete={vi.fn()}
+        onEdgeDelete={vi.fn()}
+      />,
+    )
+
+    expect(fitView).toHaveBeenCalledWith({
+      nodes: [{ id: 'action-1' }],
+      padding: 0.5,
+      duration: 300,
+      maxZoom: 1.5,
+    })
   })
 
   it('prevents the default behavior when dragging over the canvas', () => {
@@ -184,6 +218,7 @@ describe('WorkflowCanvas', () => {
             position: { x: 100, y: 120 },
             config: { initialValues: {} },
           },
+          validationErrors: [],
         },
       },
     ]

@@ -134,4 +134,26 @@ describe('Workflow Node Renderers', () => {
 
     expect(container.querySelector('.workflow-node')).toHaveClass('is-selected')
   })
+
+  it('renders a validation error indicator when the node has validation errors', () => {
+    const props = {
+      id: startNode.id,
+      type: startNode.type,
+      data: {
+        node: startNode,
+        validationErrors: [
+          {
+            code: 'INVALID_NODE_CONFIG' as const,
+            message: 'Start node configuration is invalid.',
+            nodeId: startNode.id,
+          },
+        ],
+      },
+      selected: false,
+    } as NodeProps<WorkflowCanvasNode>
+
+    render(<StartNodeView {...props} />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('Start node configuration is invalid.')
+  })
 })

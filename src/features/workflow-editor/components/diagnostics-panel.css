@@ -1,0 +1,97 @@
+.diagnostics-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #293448;
+  border-radius: 8px;
+  background: #151e2b;
+  color: #e2e8f0;
+}
+
+.diagnostics-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #293448;
+}
+
+.diagnostics-panel__header h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.diagnostics-panel__count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #7f1d1d;
+  color: #fecaca;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.diagnostics-panel__empty {
+  margin: 0;
+  padding: 16px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.diagnostics-panel__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.diagnostics-panel__issue {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid #293448;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.diagnostics-panel__issue:hover {
+  background: #202c3d;
+}
+
+.diagnostics-panel__issue:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
+
+.diagnostics-panel__issue-code {
+  color: #fca5a5;
+  font-size: 11px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.diagnostics-panel__issue-message {
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.diagnostics-panel__issue-reference {
+  color: #94a3b8;
+  font-size: 10px;
+}
