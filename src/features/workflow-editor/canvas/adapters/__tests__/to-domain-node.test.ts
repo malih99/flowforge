@@ -60,7 +60,10 @@ describe('toDomainNode', () => {
       id: node.id,
       type: node.type,
       position: movedPosition,
-      data: { node },
+      data: {
+        node,
+        validationErrors: [],
+      },
     }
 
     const result = toDomainNode(canvasNode)
@@ -83,7 +86,10 @@ describe('toDomainNode', () => {
       id: originalNode.id,
       type: originalNode.type,
       position: movedPosition,
-      data: { node: originalNode },
+      data: {
+        node: originalNode,
+        validationErrors: [],
+      },
     }
 
     const result = toDomainNode(canvasNode)

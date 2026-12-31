@@ -462,4 +462,77 @@ describe('WorkflowEditor', () => {
       selected: false,
     })
   })
+
+  it('passes validation errors to their corresponding canvas nodes', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const props = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    const actionNode = props?.nodes.find((node) => node.id === 'action-1')
+    const startNode = props?.nodes.find((node) => node.id === 'start-1')
+
+    expect(actionNode?.data.validationErrors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: 'INVALID_NODE_OUTPUT_COUNT',
+          nodeId: 'action-1',
+        }),
+        expect.objectContaining({
+          code: 'UNREACHABLE_NODE',
+          nodeId: 'action-1',
+        }),
+      ]),
+    )
+
+    expect(startNode?.data.validationErrors).toHaveLength(0)
+  })
+
+  it('selects and focuses a node when its diagnostic issue is clicked', () => {
+    render(<WorkflowEditor initialWorkflow={initialWorkflow} />)
+
+    const issueButton = screen.getByRole('button', {
+      name: /INVALID_NODE_OUTPUT_COUNT/,
+    })
+
+    fireEvent.click(issueButton)
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.nodes.find((node) => node.id === 'action-1')?.selected).toBe(true)
+
+    expect(updatedProps?.focusTarget).toEqual({
+      type: 'node',
+      id: 'action-1',
+    })
+  })
+
+  it('selects and focuses an edge when its diagnostic issue is clicked', () => {
+    const workflowWithInvalidEdge: Workflow = {
+      ...initialWorkflow,
+      edges: [
+        {
+          id: 'edge-1',
+          source: 'start-1',
+          target: 'missing-node',
+        },
+      ],
+    }
+
+    render(<WorkflowEditor initialWorkflow={workflowWithInvalidEdge} />)
+
+    const issueButton = screen.getByRole('button', {
+      name: /INVALID_EDGE_TARGET/,
+    })
+
+    fireEvent.click(issueButton)
+
+    const updatedProps = vi.mocked(WorkflowCanvas).mock.lastCall?.[0]
+
+    expect(updatedProps?.edges.find((edge) => edge.id === 'edge-1')?.selected).toBe(true)
+
+    expect(updatedProps?.focusTarget).toEqual({
+      type: 'edge',
+      id: 'edge-1',
+    })
+  })
 })

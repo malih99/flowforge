@@ -78,4 +78,30 @@ describe('toCanvasNode', () => {
       position: { x: 100, y: 200 },
     })
   })
+
+  it('includes validation errors in canvas node data', () => {
+    const node: WorkflowNode = {
+      id: 'action-1',
+      type: 'action',
+      label: 'Set Variable',
+      position: { x: 100, y: 200 },
+      config: {
+        operation: 'set-variable',
+        variableName: 'count',
+        value: 1,
+      },
+    }
+
+    const validationErrors = [
+      {
+        code: 'INVALID_NODE_CONFIG' as const,
+        message: 'Action node configuration is invalid.',
+        nodeId: 'action-1',
+      },
+    ]
+
+    const result = toCanvasNode(node, validationErrors)
+
+    expect(result.data.validationErrors).toEqual(validationErrors)
+  })
 })
