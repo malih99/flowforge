@@ -28,11 +28,13 @@ Rather than focusing only on building workflows, FlowForge is designed around th
 
 FlowForge is under active development.
 
-The project has completed **Phase 7 — Inspector and Configuration UX**.
+The project has completed **Phase 8 — Diagnostics & Validation UI**.
 
-The core workflow domain, validation engine, local execution engine, graph operations, React Flow integration, editor state management, custom node renderers, node creation interactions, and interactive node configuration forms are implemented.
+The core workflow domain, validation engine, local execution engine, graph operations, React Flow integration, editor state management, custom node renderers, node creation interactions, interactive node configuration forms, and visual validation diagnostics are implemented.
 
-The next development phase focuses on **Visual Validation Feedback**, allowing users to inspect workflow validation issues directly within the editor.
+The editor now provides a Diagnostics Panel for inspecting workflow validation issues, visual error indicators on affected nodes, and navigation to related nodes and edges directly from diagnostic issues.
+
+The next development phase focuses on **Execution Controls and Simulation UI**, bringing workflow execution and debugging capabilities into the visual editor.
 
 ## Current Features
 
@@ -41,6 +43,8 @@ The next development phase focuses on **Visual Validation Feedback**, allowing u
 - **Workflow Domain Models:** Typed models for workflows, nodes, edges, actions, and conditions.
 - **Workflow Validation:** Detect structural issues, including missing or multiple start nodes, missing end nodes, invalid or duplicate connections, cycles, unreachable nodes, and invalid node relationships.
 - **Node Configuration Validation:** Validate action and condition configurations, including required values and conditional branches.
+- **Validation Results:** Generate structured validation results containing error codes, messages, and references to related workflow nodes or edges.
+- **Domain-Driven Validation:** Keep validation rules independent of the visual editor, with the workflow domain remaining the source of truth.
 
 ### Workflow Execution
 
@@ -87,6 +91,16 @@ The next development phase focuses on **Visual Validation Feedback**, allowing u
 - **Operand Types:** Support literal and variable-based operands for conditions.
 - **Configuration Updates:** Apply node configuration changes through domain operations and editor state management.
 
+### Diagnostics and Validation Feedback
+
+- **Diagnostics Panel:** Display workflow validation issues with their error codes and descriptive messages.
+- **Node Error Indicators:** Show visual indicators on nodes that contain validation errors.
+- **Issue References:** Identify whether a validation issue is related to a node, edge, or the workflow.
+- **Node Navigation:** Select and focus the related node directly from a diagnostic issue.
+- **Edge Navigation:** Select the related edge and focus its connected nodes from the Diagnostics Panel.
+- **Reactive Validation:** Recompute validation results when the workflow changes and keep diagnostic state synchronized with the current workflow.
+- **Non-Persistent Diagnostics:** Derive validation results from the workflow rather than storing them as persistent workflow data.
+
 ### Development and Quality
 
 - **Automated Testing:** Cover domain logic, validation, execution, graph operations, adapters, and editor interactions.
@@ -95,7 +109,6 @@ The next development phase focuses on **Visual Validation Feedback**, allowing u
 
 ## Planned Features
 
-- **Visual Validation Feedback:** Display workflow validation issues within the editor and connect issues to their related nodes or edges.
 - **Execution Controls:** Run, reset, and step through workflows directly from the visual editor.
 - **Execution Debugging UI:** Inspect execution results, node statuses, logs, and variable values visually.
 - **Local Persistence:** Save and restore workflows using browser storage.
